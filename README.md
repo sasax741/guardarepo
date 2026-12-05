@@ -9,9 +9,10 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 - Funciona con Copilot CLI, Claude Code, Devin, OpenHands, OpenCode, Crush, o a mano.
 - El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
-> **Estado: MVP.** El motor Go cubre `banned`, `arch`, `command`, `semgrep`,
-> `init`, `validate`, `--changed`, `--only`, `--format sarif` y `AGENTS.md`.
-> Falta dependency-cruiser/ArchUnit y MCP.
+> **Estado: MVP.** El motor Go cubre `banned`, `arch` (Python, TS/JS,
+> Java/Kotlin, C#), `command`, `semgrep`, `init`, `validate`, `--changed`,
+> `--only`, `--format sarif` y `AGENTS.md`. Falta dependency-cruiser/ArchUnit
+> para grafos avanzados y MCP.
 
 ---
 
@@ -92,13 +93,17 @@ directorio actual.
 | Adapter | Uso | Ejemplo |
 |---|---|---|
 | `banned` | Regex prohibido por glob, con `except` | `console.log`, `synchronize: true` |
-| `arch` | Fronteras de import (`deny` o `rule.forbidImport`) | `services` no importa `libs.infra` |
+| `arch` | Fronteras de import (Python, TS/JS, Java/Kotlin, C#) | `services` no importa `libs.infra` |
 | `semgrep` | Reglas semgrep (AST multi-lenguaje) | `eval(...)` en JS, `ddl-auto` en YAML |
 | `command` | Cualquier herramienta, cualquier lenguaje (exit code) | `npm test`, `go test ./...` |
 
 Campos útiles: `paths` (globs), `except` (globs), `requires` (path que debe existir
 o el check se saltea), `always` (corre aunque no haya archivos cambiados),
 `timeout`.
+
+En TS/JS los imports relativos se resuelven a rutas del repo antes de comparar,
+así que `libs.infra` y `libs/infra` describen la misma frontera. Los alias
+(`@/libs/infra`) se comparan tal cual: usá el alias como `pattern`.
 
 ### Ejemplo
 
@@ -198,7 +203,8 @@ curl -s localhost:18080/api/users
 ## Roadmap
 
 1. ~~Binario Go único (`guarda`), sin Python~~ ✅
-2. AST checks: ~~semgrep~~ ✅; dependency-cruiser (TS) y ArchUnit (JVM).
+2. AST checks: semgrep ✅; `arch` nativo multi-lenguaje ✅; dependency-cruiser
+   (TS) y ArchUnit (JVM) opcionales para grafos avanzados.
 3. Schema: `guarda schema` + `guarda validate` ✅.
 4. `--format sarif` para CI/code scanning ✅.
 5. Servidor MCP opcional (`verify`, `decisions_for`).

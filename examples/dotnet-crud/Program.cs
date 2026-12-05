@@ -11,5 +11,10 @@ builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
+
 app.MapControllers();
 app.Run();

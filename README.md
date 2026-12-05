@@ -115,7 +115,23 @@ checks/{banned,arch,command}.py
 examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
 examples/springboot-crud/  # fixture Java/Spring Boot (static checks, sin JDK)
 examples/dotnet-crud/      # fixture ASP.NET Core (static checks, sin SDK)
+examples/php-crud/         # fixture PHP 8 + PDO (static checks, sin PHP)
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
+```
+
+## Fixtures funcionales (Docker)
+
+Cada API de ejemplo corre **sin instalar el runtime local**:
+
+| Fixture | Stack (LTS) | Puerto |
+|---|---|---|
+| `examples/php-crud` | PHP 8.3 | `localhost:18080` |
+| `examples/springboot-crud` | Java 21 / Spring Boot 3 | `localhost:18081` |
+| `examples/dotnet-crud` | .NET 8 / ASP.NET Core | `localhost:18082` |
+
+```bash
+cd examples/php-crud && docker compose up --build -d
+curl -s localhost:18080/api/users
 ```
 
 ## Roadmap

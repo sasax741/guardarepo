@@ -26,9 +26,10 @@ GUARDA_ROOT="$PWD" ../../guarda guard    # solo checks
 
 ## Compilar (opcional)
 
-Requiere JDK 17 + Maven:
+Requiere JDK 21 + Maven, o Docker (recomendado):
 
 ```bash
+docker compose up --build -d     # API en localhost:18081
 mvn -q -DskipTests compile
 mvn test
 ```

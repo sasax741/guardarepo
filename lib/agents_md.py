@@ -36,6 +36,8 @@ def detect_lang(d):
         return "Java/Kotlin"
     if any(d.glob("*.csproj")) or any(d.glob("*.sln")):
         return "C#/.NET"
+    if (d / "composer.json").exists() or next(d.rglob("*.php"), None) is not None:
+        return "PHP"
     if (d / "pyproject.toml").exists() or (d / "setup.py").exists() or any(d.glob("*.py")):
         return "Python"
     return None

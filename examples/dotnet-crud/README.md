@@ -19,9 +19,10 @@ Los checks son **estáticos**: no requieren el SDK de .NET.
 
 ## Compilar (opcional)
 
-Requiere .NET 8 SDK:
+Requiere .NET 8 SDK, o Docker (recomendado):
 
 ```bash
+docker compose up --build -d     # API en localhost:18082
 dotnet build
 dotnet run
 ```

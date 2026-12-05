@@ -27,3 +27,6 @@ jobs:
 
       - name: .NET fixture (static checks, no SDK needed)
         run: GUARDA_ROOT="$PWD/examples/dotnet-crud" ./guarda guard
+
+      - name: PHP fixture (static checks, no PHP needed)
+        run: GUARDA_ROOT="$PWD/examples/php-crud" ./guarda guard

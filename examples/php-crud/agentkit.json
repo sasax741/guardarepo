@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "name": "no-var-dump",
+      "adapter": "banned",
+      "paths": ["**/*.php"],
+      "deny": [
+        { "pattern": "var_dump\\s*\\(", "message": "no var_dump; use a logger" }
+      ]
+    },
+    {
+      "name": "no-print-r",
+      "adapter": "banned",
+      "paths": ["**/*.php"],
+      "deny": [
+        { "pattern": "print_r\\s*\\(", "message": "no print_r; use a logger" }
+      ]
+    },
+    {
+      "name": "no-error-suppression",
+      "adapter": "banned",
+      "paths": ["**/*.php"],
+      "deny": [
+        { "pattern": "@\\s*\\$|@\\s*\\w+\\s*\\(", "message": "do not suppress errors with @" }
+      ]
+    },
+    {
+      "name": "no-md5-for-passwords",
+      "adapter": "banned",
+      "paths": ["**/*.php"],
+      "deny": [
+        { "pattern": "\\b(md5|sha1)\\s*\\(", "message": "use password_hash/password_verify, not md5/sha1" }
+      ]
+    },
+    {
+      "name": "no-eval",
+      "adapter": "banned",
+      "paths": ["**/*.php"],
+      "deny": [
+        { "pattern": "\\beval\\s*\\(", "message": "never eval() untrusted input" }
+      ]
+    },
+    {
+      "name": "controllers-must-not-use-pdo",
+      "adapter": "banned",
+      "paths": ["src/Controller/**/*.php"],
+      "deny": [
+        { "pattern": "\\bPDO\\b", "message": "controllers depend on services, not PDO" }
+      ]
+    }
+  ]
+}

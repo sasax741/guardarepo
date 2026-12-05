@@ -28,6 +28,34 @@ func TestRunBanned(t *testing.T) {
 	}
 }
 
+func TestRunExtendedPolicy(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "policies"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	base := `{"checks":[{"name":"base-no-print","adapter":"banned","paths":["**/*.py"],"deny":[{"pattern":"print","message":"no print"}]}]}`
+	if err := os.WriteFile(filepath.Join(dir, "policies", "base.json"), []byte(base), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := `{"extends":["policies/base.json"],"checks":[{"name":"local","adapter":"banned","paths":["**/*.py"],"deny":[{"pattern":"eval","message":"no eval"}]}]}`
+	if err := os.WriteFile(filepath.Join(dir, "agentkit.json"), []byte(cfg), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a.py"), []byte("print(1)\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := Run(Options{Root: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rep.Ran) != 2 {
+		t.Fatalf("ran = %v, want base and local", rep.Ran)
+	}
+	if len(rep.Violations) != 1 || rep.Violations[0].Check != "base-no-print" {
+		t.Fatalf("violations = %+v, want base-no-print", rep.Violations)
+	}
+}
+
 func TestRunOnly(t *testing.T) {
 	dir := t.TempDir()
 	cfg := `{"checks":[

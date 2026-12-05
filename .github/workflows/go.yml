@@ -27,7 +27,7 @@ jobs:
         run: ./demo.sh /tmp/guarda-demo
       - name: Fixtures
         run: |
-          for d in monorepo ts-arch springboot-crud dotnet-crud php-crud semgrep-js; do
+          for d in monorepo ts-arch policy-extends springboot-crud dotnet-crud php-crud semgrep-js; do
             echo "== $d =="
             ./bin/guarda guard --root "examples/$d"
           done

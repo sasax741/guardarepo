@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "name": "company-no-console",
+      "adapter": "banned",
+      "paths": ["src/**/*.js"],
+      "deny": [
+        { "pattern": "console\\.log", "message": "use the company logger" }
+      ]
+    }
+  ]
+}

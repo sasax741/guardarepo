@@ -4,8 +4,16 @@
   "title": "agentkit.json",
   "description": "Policy for the guarda repo gate.",
   "type": "object",
-  "required": ["checks"],
+  "anyOf": [
+    { "required": ["checks"] },
+    { "required": ["extends"] }
+  ],
   "properties": {
+    "extends": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Local policy files merged before this one. Later layers override checks by name; the repo's agentkit.json wins."
+    },
     "checks": {
       "type": "array",
       "minItems": 1,

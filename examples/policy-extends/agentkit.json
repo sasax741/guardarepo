@@ -1,0 +1,13 @@
+{
+  "extends": ["policies/company.json"],
+  "checks": [
+    {
+      "name": "no-local-todo",
+      "adapter": "banned",
+      "paths": ["src/**/*.js"],
+      "deny": [
+        { "pattern": "TODO", "message": "track work in the issue tracker, not in code" }
+      ]
+    }
+  ]
+}

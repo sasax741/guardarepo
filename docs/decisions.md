@@ -20,3 +20,10 @@ Así el comportamiento queda demostrado, no solo documentado.
 `guarda mcp` habla JSON-RPC sobre stdio y reutiliza `engine.Run` y
 `docs/decisions.md`. No duplica reglas ni guarda estado: si el gate cambia, MCP
 cambia con él. La única dependencia es la stdlib.
+
+## ADR-5: la política se hereda, el motor no se toca
+
+`extends` carga archivos locales antes del `agentkit.json` del repo. Las capas
+posteriores pisan checks por `name`; el motor sigue genérico y no conoce
+empresas. No hay fetch remoto: la política se versiona con git o submódulo, y
+`guarda policy` muestra de qué archivo sale cada check.

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"time"
 )
 
 type Deny struct {
@@ -95,25 +96,50 @@ func (c *Config) Validate() error {
 		}
 		switch ch.Adapter {
 		case "banned":
+			if len(ch.Paths) == 0 {
+				return fmt.Errorf("check %q: adapter banned requires paths", ch.Name)
+			}
 			if len(ch.Deny) == 0 {
 				return fmt.Errorf("check %q: adapter banned requires deny rules", ch.Name)
 			}
 			for _, d := range ch.Deny {
+				if d.Pattern == "" {
+					return fmt.Errorf("check %q: deny pattern is required", ch.Name)
+				}
+				if d.Message == "" {
+					return fmt.Errorf("check %q: deny message is required", ch.Name)
+				}
 				if _, err := regexp.Compile(d.Pattern); err != nil {
 					return fmt.Errorf("check %q: bad pattern %q: %w", ch.Name, d.Pattern, err)
 				}
 			}
 		case "arch":
+			if len(ch.Paths) == 0 {
+				return fmt.Errorf("check %q: adapter arch requires paths", ch.Name)
+			}
 			if len(ch.Deny) == 0 && len(ch.Rule.ForbidImport) == 0 {
 				return fmt.Errorf("check %q: adapter arch requires deny or rule.forbidImport", ch.Name)
+			}
+			for _, d := range ch.Deny {
+				if d.Pattern == "" {
+					return fmt.Errorf("check %q: deny pattern is required", ch.Name)
+				}
 			}
 		case "command":
 			if ch.Command == "" {
 				return fmt.Errorf("check %q: command is required", ch.Name)
 			}
 		case "semgrep":
+			if len(ch.Paths) == 0 {
+				return fmt.Errorf("check %q: adapter semgrep requires paths", ch.Name)
+			}
 			if ch.Semgrep.Config == "" {
 				return fmt.Errorf("check %q: semgrep.config is required", ch.Name)
+			}
+		}
+		if ch.Timeout != "" {
+			if _, err := time.ParseDuration(ch.Timeout); err != nil {
+				return fmt.Errorf("check %q: bad timeout %q: %w", ch.Name, ch.Timeout, err)
 			}
 		}
 	}

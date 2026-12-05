@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "name": "no-panic",
+      "adapter": "banned",
+      "paths": ["**/*.go"],
+      "except": ["**/*_test.go"],
+      "deny": [
+        {
+          "pattern": "panic\\(",
+          "message": "return an error instead of panic"
+        }
+      ]
+    },
+    {
+      "name": "no-fmt-print-internal",
+      "adapter": "banned",
+      "paths": ["internal/**/*.go"],
+      "deny": [
+        {
+          "pattern": "fmt\\.Print",
+          "message": "internal packages must not print; return data and let cmd render it"
+        }
+      ]
+    },
+    {
+      "name": "go-vet",
+      "adapter": "command",
+      "always": true,
+      "command": "go vet ./..."
+    }
+  ]
+}

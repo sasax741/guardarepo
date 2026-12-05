@@ -57,6 +57,7 @@ func Generate(root string) (string, error) {
 	b.WriteString("- `guarda guard` - checks only\n")
 	b.WriteString("- `guarda guard --changed` - only checks affected by changed files\n")
 	b.WriteString("- `guarda ctx` - regenerate this file and per-tool symlinks\n")
+	b.WriteString("- `guarda init` - scaffold agentkit.json and docs/decisions.md\n")
 	return b.String(), nil
 }
 
@@ -122,6 +123,12 @@ func describe(ch config.Check) string {
 	if len(ch.Deny) > 0 {
 		return ch.Deny[0].Message
 	}
+	if len(ch.Rule.ForbidImport) > 0 {
+		return "no importar `" + strings.Join(ch.Rule.ForbidImport, "`, `") + "`"
+	}
+	if ch.Semgrep.Config != "" {
+		return "semgrep `" + ch.Semgrep.Config + "`"
+	}
 	if ch.Command != "" {
 		return "`" + ch.Command + "`"
 	}
@@ -171,6 +178,43 @@ func DetectLanguage(dir string) string {
 		}
 	}
 	return ""
+}
+
+// DetectLanguages reports every stack found under root, sorted.
+func DetectLanguages(root string) []string {
+	seen := map[string]bool{}
+	_ = filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if path != root {
+				switch d.Name() {
+				case ".git", "node_modules", "vendor", "var", "bin", "obj", "target", "dist", "build", ".venv", "venv":
+					return filepath.SkipDir
+				}
+			}
+			return nil
+		}
+		for _, m := range markers {
+			if d.Name() == m.marker {
+				seen[m.lang] = true
+			}
+		}
+		ext := strings.ToLower(filepath.Ext(d.Name()))
+		for _, e := range extensions {
+			if ext == e.ext {
+				seen[e.lang] = true
+			}
+		}
+		return nil
+	})
+	out := make([]string, 0, len(seen))
+	for lang := range seen {
+		out = append(out, lang)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func hasExt(root, ext string) bool {

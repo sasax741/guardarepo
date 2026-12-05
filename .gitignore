@@ -1,4 +1,5 @@
 guarda-report.json
+.eval/
 __pycache__/
 *.pyc
 *.bak

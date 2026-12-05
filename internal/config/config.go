@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 	"time"
 )
 
@@ -55,33 +57,124 @@ type Check struct {
 	Always   bool          `json:"always"`
 	Requires StringList    `json:"requires"`
 	Timeout  string        `json:"timeout"`
+	Source   string        `json:"-"`
 }
 
 type Config struct {
-	Checks []Check `json:"checks"`
+	Extends []string `json:"extends,omitempty"`
+	Checks  []Check  `json:"checks"`
+	Sources []string `json:"-"`
 }
 
 var knownAdapters = map[string]bool{"banned": true, "arch": true, "command": true, "semgrep": true}
 
+const maxPolicyDepth = 32
+
+// Load resolves `extends` relative to each policy file, then validates the
+// merged result. Later layers override earlier checks by name; the repo's
+// agentkit.json always wins.
 func Load(path string) (*Config, error) {
-	data, err := os.ReadFile(path)
+	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
 	}
-	var cfg Config
-	if err := json.Unmarshal(data, &cfg); err != nil {
-		return nil, fmt.Errorf("parse %s: %w", path, err)
-	}
-	if err := cfg.Validate(); err != nil {
+	cfg, err := load(abs, nil, 0)
+	if err != nil {
 		return nil, err
 	}
-	return &cfg, nil
+	cfg.Extends = nil
+	if err := cfg.Validate(); err != nil {
+		return nil, fmt.Errorf("%s: %w", abs, err)
+	}
+	return cfg, nil
+}
+
+func load(path string, stack []string, depth int) (*Config, error) {
+	if depth > maxPolicyDepth {
+		return nil, fmt.Errorf("policy extends too deep at %s", path)
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, err
+	}
+	for _, seen := range stack {
+		if seen == abs {
+			return nil, fmt.Errorf("policy cycle: %s -> %s", strings.Join(stack, " -> "), abs)
+		}
+	}
+
+	data, err := os.ReadFile(abs)
+	if err != nil {
+		return nil, fmt.Errorf("read policy %s: %w", abs, err)
+	}
+	var cfg Config
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", abs, err)
+	}
+	for i := range cfg.Checks {
+		cfg.Checks[i].Source = abs
+	}
+	if err := cfg.validateChecks(); err != nil {
+		return nil, fmt.Errorf("%s: %w", abs, err)
+	}
+
+	merged := &Config{}
+	for _, ext := range cfg.Extends {
+		if strings.Contains(ext, "://") {
+			return nil, fmt.Errorf("%s: extends must be local paths, got %q", abs, ext)
+		}
+		extPath := ext
+		if !filepath.IsAbs(extPath) {
+			extPath = filepath.Join(filepath.Dir(abs), extPath)
+		}
+		base, err := load(extPath, append(stack, abs), depth+1)
+		if err != nil {
+			return nil, err
+		}
+		mergeChecks(merged, base.Checks)
+		merged.Sources = append(merged.Sources, base.Sources...)
+	}
+	mergeChecks(merged, cfg.Checks)
+	merged.Sources = append(merged.Sources, abs)
+	merged.Sources = dedupeStrings(merged.Sources)
+	return merged, nil
+}
+
+func mergeChecks(dst *Config, checks []Check) {
+	index := make(map[string]int, len(dst.Checks))
+	for i, ch := range dst.Checks {
+		index[ch.Name] = i
+	}
+	for _, ch := range checks {
+		if i, ok := index[ch.Name]; ok {
+			dst.Checks[i] = ch
+			continue
+		}
+		index[ch.Name] = len(dst.Checks)
+		dst.Checks = append(dst.Checks, ch)
+	}
+}
+
+func dedupeStrings(in []string) []string {
+	seen := make(map[string]bool, len(in))
+	out := in[:0]
+	for _, s := range in {
+		if !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 func (c *Config) Validate() error {
 	if len(c.Checks) == 0 {
 		return fmt.Errorf("no checks defined")
 	}
+	return c.validateChecks()
+}
+
+func (c *Config) validateChecks() error {
 	seen := map[string]bool{}
 	for i, ch := range c.Checks {
 		if ch.Name == "" {

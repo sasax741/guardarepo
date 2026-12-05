@@ -11,8 +11,8 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 
 > **Estado: MVP.** El motor Go cubre `banned`, `arch` (Python, TS/JS,
 > Java/Kotlin, C#), `command`, `semgrep`, `init`, `validate`, `--changed`,
-> `--only`, `--format sarif`, `mcp` y `AGENTS.md`. Falta dependency-cruiser/
-> ArchUnit para grafos avanzados.
+> `--only`, `--format sarif`, `mcp`, `policy` y `AGENTS.md`. Falta dependency-
+> cruiser/ArchUnit para grafos avanzados.
 
 ---
 
@@ -83,6 +83,7 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 | `guarda schema` | Imprime el JSON Schema (para autocompletado del editor) |
 | `guarda version` | Versión, commit y fecha del binario |
 | `guarda mcp` | Servidor MCP por stdio (`verify`, `decisions_for`) |
+| `guarda policy` | Política efectiva (con `extends`) y procedencia de cada check |
 
 `--root` (o `GUARDA_ROOT`) apunta a cualquier repo; si no, usa la raíz git o el
 directorio actual.
@@ -124,6 +125,31 @@ así que `libs.infra` y `libs/infra` describen la misma frontera. Los alias
 ```
 
 Mirá `examples/monorepo/` y corré `./demo.sh` para ver PASS → FAIL → scoped → restore.
+
+### Políticas compartidas
+
+El motor es genérico; la política de una empresa puede vivir en otro archivo o
+repo y heredarse:
+
+```json
+{
+  "extends": ["policies/base.json", "../company-policy/guarda.json"],
+  "checks": [
+    { "name": "no-console-log", "adapter": "banned",
+      "paths": ["apps/**/*.js"],
+      "deny": [{ "pattern": "console\\.log\\(", "message": "no console.log" }] }
+  ]
+}
+```
+
+- Las capas se cargan en orden; una capa posterior pisa un check con el mismo
+  `name`. El `agentkit.json` del repo siempre gana.
+- Las rutas son locales y relativas al archivo que las declara (o absolutas).
+  No hay fetch remoto: versioná la política con git o un submódulo.
+- `guarda policy` muestra la política efectiva y de qué archivo sale cada check;
+  `guarda policy --json` emite el JSON ya resuelto.
+
+Ver `examples/policy-extends/` para un caso ejecutable.
 
 ## CI y SARIF
 
@@ -235,7 +261,8 @@ curl -s localhost:18080/api/users
 3. Schema: `guarda schema` + `guarda validate` ✅.
 4. `--format sarif` para CI/code scanning ✅.
 5. Servidor MCP (`verify`, `decisions_for`) ✅.
-6. Separar motor genérico (OSS) de política por empresa (config/plugins).
+6. Motor genérico + política por empresa: `extends` + `guarda policy` ✅;
+   plugins vía `command`.
 
 ## Release
 

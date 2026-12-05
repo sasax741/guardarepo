@@ -31,3 +31,4 @@ See [`docs/decisions.md`](docs/decisions.md).
 - `guarda ctx` - regenerate this file and per-tool symlinks
 - `guarda init` - scaffold agentkit.json and docs/decisions.md
 - `guarda mcp` - MCP server over stdio (`verify`, `decisions_for`)
+- `guarda policy` - effective policy and where each check comes from

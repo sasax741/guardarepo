@@ -27,7 +27,7 @@ func run(args []string) int {
 	command := "all"
 	if len(args) > 0 {
 		switch args[0] {
-		case "guard", "ctx", "all", "init", "validate", "schema", "version", "mcp":
+		case "guard", "ctx", "all", "init", "validate", "schema", "version", "mcp", "policy":
 			command = args[0]
 			args = args[1:]
 		case "help", "-h", "--help":
@@ -56,6 +56,8 @@ func run(args []string) int {
 		return runVersion(args)
 	case "mcp":
 		return runMCP(args)
+	case "policy":
+		return runPolicy(args)
 	default:
 		return runAll(args)
 	}
@@ -225,6 +227,60 @@ func runValidate(args []string) int {
 	return 0
 }
 
+func runPolicy(args []string) int {
+	fs := flag.NewFlagSet("policy", flag.ContinueOnError)
+	rootFlag := fs.String("root", "", "repository root")
+	jsonOut := fs.Bool("json", false, "print effective policy as JSON")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	root, err := resolveRoot(*rootFlag)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 2
+	}
+	path := filepath.Join(root, "agentkit.json")
+	cfg, err := config.Load(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 1
+	}
+	if *jsonOut {
+		eff := *cfg
+		eff.Extends = nil
+		eff.Sources = nil
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(eff); err != nil {
+			fmt.Fprintln(os.Stderr, "guarda:", err)
+			return 1
+		}
+		return 0
+	}
+	fmt.Printf("policy: %s\n", displayPath(root, path))
+	fmt.Println("sources:")
+	for _, src := range cfg.Sources {
+		fmt.Printf("  %s\n", displayPath(root, src))
+	}
+	fmt.Printf("checks (%d):\n", len(cfg.Checks))
+	for _, ch := range cfg.Checks {
+		src := ch.Source
+		if src == "" {
+			src = path
+		}
+		fmt.Printf("  %-28s <- %s\n", ch.Name, displayPath(root, src))
+	}
+	return 0
+}
+
+func displayPath(root, path string) string {
+	rel, err := filepath.Rel(root, path)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return filepath.ToSlash(path)
+	}
+	return filepath.ToSlash(rel)
+}
+
 func runSchema(args []string) int {
 	fs := flag.NewFlagSet("schema", flag.ContinueOnError)
 	if err := fs.Parse(args); err != nil {
@@ -273,6 +329,7 @@ usage:
   guarda schema
   guarda version
   guarda mcp [--root DIR]
+  guarda policy [--root DIR] [--json]
 `)
 }
 

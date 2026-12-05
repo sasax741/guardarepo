@@ -60,6 +60,7 @@ func Generate(root string) (string, error) {
 	b.WriteString("- `guarda ctx` - regenerate this file and per-tool symlinks\n")
 	b.WriteString("- `guarda init` - scaffold agentkit.json and docs/decisions.md\n")
 	b.WriteString("- `guarda mcp` - MCP server over stdio (`verify`, `decisions_for`)\n")
+	b.WriteString("- `guarda policy` - effective policy and where each check comes from\n")
 	return b.String(), nil
 }
 

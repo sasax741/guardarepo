@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sasax741/guardarepo/mvp/internal/config"
+	"github.com/sasax741/guardarepo/internal/config"
 )
 
 func TestBanned(t *testing.T) {

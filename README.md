@@ -7,10 +7,11 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 
 - **No es un plugin.** Es un comando (`guarda`) + archivos en el repo.
 - Funciona con Copilot CLI, Claude Code, Devin, OpenHands, OpenCode, Crush, o a mano.
-- El motor es genérico; la política vive en `agentkit.json` y en tus ADRs.
+- El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
-> **Estado: SPIKE.** Esto valida la idea. Antes de producto: binario Go, AST real
-> (semgrep / dependency-cruiser), y separación motor/política.
+> **Estado: MVP.** El motor Go cubre `banned`, `arch`, `command`, `--changed`,
+> `--only`, `--json` y la generación de `AGENTS.md`. Falta AST real
+> (semgrep / ArchUnit / dependency-cruiser) y validación de schema.
 
 ---
 
@@ -26,25 +27,36 @@ reglas se reescriben por prompt y se olvidan. `guarda` invierte eso:
 
 ## Quickstart
 
+### Construir
+
 ```bash
-# 1. Traé el motor al repo (como un pre-commit config)
-cp -r /ruta/a/guardarepo/{guarda,lib,checks} .
+git clone https://github.com/sasax741/guardarepo
+cd guardarepo
+make build            # ./bin/guarda
+./bin/guarda guard --root examples/php-crud
+```
 
-# 2. Definí tu política
+También podés instalarlo en el `PATH`:
+
+```bash
+go install github.com/sasax741/guardarepo/cmd/guarda@latest
+```
+
+### Adoptarlo en tu repo
+
+```bash
+cp /ruta/a/guardarepo/bin/guarda .
 cp /ruta/a/guardarepo/agentkit.json.example agentkit.json
-#    ... editá paths/checks
-
-# 3. Generá contexto y corré el gate
 ./guarda ctx      # AGENTS.md + CLAUDE.md + .github/copilot-instructions.md
 ./guarda          # frescura de contexto + todos los checks
 ```
 
-O desde una instalación central, apuntando a cualquier repo:
+O apuntando a cualquier repo sin copiar nada:
 
 ```bash
-cd mi-repo && /ruta/a/guardarepo/guarda guard
+cd mi-repo && /ruta/a/guardarepo/bin/guarda guard
 # o forzá el root:
-GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/guarda guard
+GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 ```
 
 ## Comandos
@@ -56,7 +68,10 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/guarda guard
 | `guarda guard --changed` | Solo checks afectados por archivos cambiados |
 | `guarda guard --only a,b` | Corre un subconjunto (útil en CI rápido) |
 | `guarda guard --json` | Reporte JSON |
-| `guarda ctx` | Regenera `AGENTS.md`, symlinks y verifica frescura (`--check`) |
+| `guarda ctx` | Regenera `AGENTS.md` y symlinks (`--check` solo verifica) |
+
+`--root` (o `GUARDA_ROOT`) apunta a cualquier repo; si no, usa la raíz git o el
+directorio actual.
 
 ## Modelo
 
@@ -65,11 +80,12 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/guarda guard
 | Adapter | Uso | Ejemplo |
 |---|---|---|
 | `banned` | Regex prohibido por glob, con `except` | `console.log`, `synchronize: true` |
-| `arch` | Fronteras de import (spike: Python) | `services` no importa `libs.infra` |
+| `arch` | Fronteras de import (`deny` o `rule.forbidImport`) | `services` no importa `libs.infra` |
 | `command` | Cualquier herramienta, cualquier lenguaje (exit code) | `npm test`, `go test ./...` |
 
 Campos útiles: `paths` (globs), `except` (globs), `requires` (path que debe existir
-o el check se saltea), `always` (corre aunque no haya archivos cambiados).
+o el check se saltea), `always` (corre aunque no haya archivos cambiados),
+`timeout`.
 
 ### Ejemplo
 
@@ -85,7 +101,7 @@ o el check se saltea), `always` (corre aunque no haya archivos cambiados).
 }
 ```
 
-Mirá `examples/monorepo/` y corré `./demo.sh` para ver PASS → FAIL → scoped.
+Mirá `examples/monorepo/` y corré `./demo.sh` para ver PASS → FAIL → scoped → restore.
 
 ## Compatibilidad
 
@@ -93,7 +109,7 @@ Mirá `examples/monorepo/` y corré `./demo.sh` para ver PASS → FAIL → scope
 |---|---|
 | Copilot CLI / Claude Code / Crush / OpenCode | `AGENTS.md` + correr `guarda` |
 | Devin / OpenHands | Igual: comando shell + `AGENTS.md` como contexto |
-| Humano | `./guarda` antes del PR |
+| Humano | `guarda` antes del PR |
 | CI | `guarda guard --only ...` o el gate completo |
 
 No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
@@ -102,37 +118,24 @@ No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
 
 - `banned` es regex: puede marcar un patrón dentro de un comentario. Producto → AST.
 - `arch` hoy solo entiende imports de Python. Producto → dependency-cruiser / ArchUnit.
-- El motor es Python (spike). Producto → binario Go estático para correr en cualquier sandbox sin runtime.
-- `--changed` compara contra el índice git.
+- `--changed` compara contra `HEAD` en git (incluye archivos untracked).
+- El binario no firma `agentkit.json`: la política es tan confiable como el repo.
 
 ## Layout
 
 ```
-guarda                  # entrypoint
-lib/runner.py           # motor: config → adapters → reporte
-lib/agents_md.py        # genera AGENTS.md + symlinks
-checks/{banned,arch,command}.py
+cmd/guarda/main.go      # CLI
+internal/config/        # carga y valida agentkit.json
+internal/engine/        # discovery, --changed, reporte
+internal/adapters/      # banned, arch, command
+internal/ctx/           # AGENTS.md + symlinks
+internal/glob/          # globs **, *, ?
 examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
-examples/springboot-crud/  # fixture Java/Spring Boot (static checks, sin JDK)
-examples/dotnet-crud/      # fixture ASP.NET Core (static checks, sin SDK)
-examples/php-crud/         # fixture PHP 8 + PDO (static checks, sin PHP)
-mvp/                    # MVP en Go: binario único, stdlib, tests de paridad
+examples/springboot-crud/  # fixture Java 21 / Spring Boot
+examples/dotnet-crud/      # fixture .NET 8
+examples/php-crud/         # fixture PHP 8
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
 ```
-
-## MVP en Go (`mvp/`)
-
-Binario único, solo stdlib. Mismos `agentkit.json`, adapters y salida que el spike.
-
-```bash
-cd mvp
-make test
-make build
-./bin/guarda guard --root ../examples/php-crud
-```
-
-Cubre `banned`, `arch`, `command`, `--changed`, `--only`, `--json`, `ctx` con
-symlinks, y tests de paridad contra los 4 fixtures. Ver [`mvp/README.md`](mvp/README.md).
 
 ## Fixtures funcionales (Docker)
 
@@ -151,10 +154,12 @@ curl -s localhost:18080/api/users
 
 ## Roadmap
 
-1. Binario Go único (`guarda`), sin Python.
+1. ~~Binario Go único (`guarda`), sin Python~~ ✅
 2. AST checks: semgrep (multi-lenguaje) + dependency-cruiser (TS) + ArchUnit (JVM).
-3. Servidor MCP opcional (`verify`, `decisions_for`).
-4. Separar motor genérico (OSS) de política por empresa (config/plugins).
+3. Validación de `agentkit.json` con schema embebido.
+4. `--format sarif` para CI/code scanning.
+5. Servidor MCP opcional (`verify`, `decisions_for`).
+6. Separar motor genérico (OSS) de política por empresa (config/plugins).
 
 ## Licencia
 

@@ -2,3 +2,4 @@ guarda-report.json
 __pycache__/
 *.pyc
 *.bak
+bin/

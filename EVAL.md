@@ -1,6 +1,6 @@
-# EVAL — criterios del spike
+# EVAL — criterios del gate
 
-El spike responde una sola pregunta: **¿un gate agent-agnóstico, aplicado desde el
+El gate responde una sola pregunta: **¿un gate agent-agnóstico, aplicado desde el
 repo, cambia el comportamiento de un agente de forma medible?**
 
 ## Hipótesis
@@ -27,9 +27,11 @@ Un agente (o humano) que corre `guarda` antes de terminar:
 4. Arreglar → `PASS`.
 5. Repetir en un repo real (ver integración de prueba en `auth-center`, no incluida).
 
-## Resultado del spike
+## Resultado
 
-- ✅ Criterios 1–4 verificados en el demo y en un repo NestJS real.
+- ✅ Criterios 1–4 verificados en el demo, en un repo NestJS real y en cuatro
+  fixtures: monorepo (JS + Python), Spring Boot (Java 21), ASP.NET Core (.NET 8)
+  y PHP 8.
 - ⏳ Criterio 5: cualitativo; pendiente de medirlo con agentes reales.
 
 ## No-goals

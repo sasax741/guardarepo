@@ -1,6 +1,6 @@
 package adapters
 
-import "github.com/sasax741/guardarepo/mvp/internal/config"
+import "github.com/sasax741/guardarepo/internal/config"
 
 type Violation struct {
 	Check   string `json:"check"`

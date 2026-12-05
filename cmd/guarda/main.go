@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sasax741/guardarepo/mvp/internal/ctx"
-	"github.com/sasax741/guardarepo/mvp/internal/engine"
+	"github.com/sasax741/guardarepo/internal/ctx"
+	"github.com/sasax741/guardarepo/internal/engine"
 )
 
 func main() { os.Exit(run(os.Args[1:])) }

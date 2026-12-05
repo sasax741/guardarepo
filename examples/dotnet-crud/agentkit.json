@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "name": "no-console-writeline",
+      "adapter": "banned",
+      "paths": ["**/*.cs"],
+      "except": ["bin/**", "obj/**", "**/*Tests.cs"],
+      "deny": [
+        { "pattern": "Console\\.WriteLine\\(", "message": "use ILogger, not Console.WriteLine" }
+      ]
+    },
+    {
+      "name": "no-async-void",
+      "adapter": "banned",
+      "paths": ["**/*.cs"],
+      "except": ["bin/**", "obj/**"],
+      "deny": [
+        { "pattern": "\\basync\\s+void\\b", "message": "async void is fire-and-forget; use async Task" }
+      ]
+    },
+    {
+      "name": "no-sync-over-async",
+      "adapter": "banned",
+      "paths": ["**/*.cs"],
+      "except": ["bin/**", "obj/**"],
+      "deny": [
+        { "pattern": "\\.Result\\b|\\.Wait\\(\\)", "message": "await the task; do not block with .Result/.Wait()" }
+      ]
+    },
+    {
+      "name": "no-ensure-created",
+      "adapter": "banned",
+      "paths": ["**/*.cs"],
+      "except": ["bin/**", "obj/**"],
+      "deny": [
+        { "pattern": "EnsureCreated\\(", "message": "use EF Core migrations, not EnsureCreated()" }
+      ]
+    },
+    {
+      "name": "controllers-must-not-use-dbcontext",
+      "adapter": "banned",
+      "paths": ["Controllers/**/*.cs"],
+      "deny": [
+        { "pattern": "AppDbContext", "message": "controllers depend on services, not DbContext" }
+      ]
+    },
+    {
+      "name": "no-hardcoded-db-password",
+      "adapter": "banned",
+      "paths": ["appsettings*.json"],
+      "deny": [
+        { "pattern": "Password\\s*=", "message": "no DB password in appsettings; use secrets/env" }
+      ]
+    }
+  ]
+}

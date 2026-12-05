@@ -114,6 +114,7 @@ lib/agents_md.py        # genera AGENTS.md + symlinks
 checks/{banned,arch,command}.py
 examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
 examples/springboot-crud/  # fixture Java/Spring Boot (static checks, sin JDK)
+examples/dotnet-crud/      # fixture ASP.NET Core (static checks, sin SDK)
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
 ```
 

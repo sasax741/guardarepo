@@ -34,6 +34,8 @@ def detect_lang(d):
         return "Go"
     if (d / "pom.xml").exists() or (d / "build.gradle").exists():
         return "Java/Kotlin"
+    if any(d.glob("*.csproj")) or any(d.glob("*.sln")):
+        return "C#/.NET"
     if (d / "pyproject.toml").exists() or (d / "setup.py").exists() or any(d.glob("*.py")):
         return "Python"
     return None

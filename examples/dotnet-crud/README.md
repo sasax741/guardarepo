@@ -11,8 +11,8 @@ motor. Es el equivalente C# del fixture de Spring Boot.
 ## Correr el gate
 
 ```bash
-GUARDA_ROOT="$PWD" ../../guarda guard   # PASS
-GUARDA_ROOT="$PWD" ../../guarda ctx     # opcional: genera AGENTS.md
+../../bin/guarda guard --root "$PWD"   # PASS
+../../bin/guarda ctx --root "$PWD"     # opcional: genera AGENTS.md
 ```
 
 Los checks son **estáticos**: no requieren el SDK de .NET.

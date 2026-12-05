@@ -52,7 +52,7 @@ func TestRunOnly(t *testing.T) {
 }
 
 func TestExamplesPass(t *testing.T) {
-	base := filepath.Join("..", "..", "..", "examples")
+	base := filepath.Join("..", "..", "examples")
 	for _, name := range []string{"monorepo", "springboot-crud", "dotnet-crud", "php-crud"} {
 		t.Run(name, func(t *testing.T) {
 			rep, err := Run(Options{Root: filepath.Join(base, name)})

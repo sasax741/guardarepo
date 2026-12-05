@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sasax741/guardarepo/mvp/internal/config"
+	"github.com/sasax741/guardarepo/internal/config"
 )
 
 func Generate(root string) (string, error) {

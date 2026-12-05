@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sasax741/guardarepo/mvp/internal/config"
-	"github.com/sasax741/guardarepo/mvp/internal/glob"
+	"github.com/sasax741/guardarepo/internal/config"
+	"github.com/sasax741/guardarepo/internal/glob"
 )
 
 type Command struct{}

@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
-# Demo: clean PASS -> inject violations -> FAIL -> scoped run -> restore.
+# Demo: clean PASS -> scoped FAIL -> full FAIL -> restore PASS.
 set -uo pipefail
+
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEMO="${1:-/tmp/guarda-demo}"
+BIN="$HERE/bin/guarda"
+
+if [ ! -x "$BIN" ]; then
+  echo "building $BIN" >&2
+  (cd "$HERE" && go build -o bin/guarda ./cmd/guarda)
+fi
 
 rm -rf "$DEMO"
 cp -r "$HERE/examples/monorepo" "$DEMO"
 git -C "$DEMO" init -q
-git -C "$DEMO" add -A
+git -C "$DEMO" -c user.name=demo -c user.email=demo@example.com add -A
+git -C "$DEMO" -c user.name=demo -c user.email=demo@example.com commit -q -m "demo baseline"
 
-run() { GUARDA_ROOT="$DEMO" "$HERE/guarda" "$@" || true; }
+run() { "$BIN" "$@" --root "$DEMO" || true; }
 
 echo "== 1. limpio =="
 run guard
@@ -29,4 +37,4 @@ echo
 echo "== 4. restauro y regenero contexto =="
 cp -r "$HERE/examples/monorepo/." "$DEMO/"
 run ctx
-run guard
+run

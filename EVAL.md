@@ -29,9 +29,9 @@ Un agente (o humano) que corre `guarda` antes de terminar:
 
 ## Resultado
 
-- ✅ Criterios 1–4 verificados en el demo, en un repo NestJS real y en cuatro
-  fixtures: monorepo (JS + Python), Spring Boot (Java 21), ASP.NET Core (.NET 8)
-  y PHP 8.
+- ✅ Criterios 1–4 verificados en el demo, en un repo NestJS real y en ocho
+  fixtures: monorepo (JS + Python), TS/JS arch, policy-extends, dependency-cruiser,
+  semgrep, Spring Boot (Java 21), ASP.NET Core (.NET 8) y PHP 8.
 - ⏳ Criterio 5: cualitativo; pendiente de medirlo con agentes reales.
 
 ## No-goals

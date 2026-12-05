@@ -35,6 +35,8 @@ func For(name string) (Adapter, bool) {
 		return Command{}, true
 	case "semgrep":
 		return Semgrep{}, true
+	case "depcruise":
+		return Depcruise{}, true
 	}
 	return nil, false
 }

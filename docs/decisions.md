@@ -27,3 +27,11 @@ cambia con él. La única dependencia es la stdlib.
 posteriores pisan checks por `name`; el motor sigue genérico y no conoce
 empresas. No hay fetch remoto: la política se versiona con git o submódulo, y
 `guarda policy` muestra de qué archivo sale cada check.
+
+## ADR-6: dependency-cruiser para grafos; ArchUnit vía `command`
+
+`dependency-cruiser` expone CLI y JSON estable; el adapter lee
+`summary.violations` y `advisedExitCode` (v18 no devuelve exit code por
+violaciones). No reimplementa capas ni ciclos. ArchUnit es una librería JUnit sin
+CLI de grafo: se corre como test con `command` y Surefire es la fuente de verdad;
+un adapter propio duplicaría el runner.

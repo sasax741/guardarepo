@@ -10,9 +10,9 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 - El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
 > **Estado: MVP.** El motor Go cubre `banned`, `arch` (Python, TS/JS,
-> Java/Kotlin, C#), `command`, `semgrep`, `init`, `validate`, `--changed`,
-> `--only`, `--format sarif`, `mcp`, `policy` y `AGENTS.md`. Falta dependency-
-> cruiser/ArchUnit para grafos avanzados.
+> Java/Kotlin, C#), `command`, `semgrep`, `depcruise`, `init`, `validate`,
+> `--changed`, `--only`, `--format sarif`, `mcp`, `policy` y `AGENTS.md`.
+> ArchUnit se integra con `command` (es una librería JUnit, no un CLI).
 
 ---
 
@@ -97,11 +97,13 @@ directorio actual.
 | `banned` | Regex prohibido por glob, con `except` | `console.log`, `synchronize: true` |
 | `arch` | Fronteras de import (Python, TS/JS, Java/Kotlin, C#) | `services` no importa `libs.infra` |
 | `semgrep` | Reglas semgrep (AST multi-lenguaje) | `eval(...)` en JS, `ddl-auto` en YAML |
+| `depcruise` | Grafo JS/TS con dependency-cruiser (capas, ciclos) | `src/api` no depende de `src/infra` |
 | `command` | Cualquier herramienta, cualquier lenguaje (exit code) | `npm test`, `go test ./...` |
 
 Campos útiles: `paths` (globs), `except` (globs), `requires` (path que debe existir
 o el check se saltea), `always` (corre aunque no haya archivos cambiados),
-`timeout`.
+`timeout`. En `depcruise`, `config` apunta a `.dependency-cruiser.js` y
+`severity` filtra `error`/`warn`/`info`.
 
 En TS/JS los imports relativos se resuelven a rutas del repo antes de comparar,
 así que `libs.infra` y `libs/infra` describen la misma frontera. Los alias
@@ -119,12 +121,18 @@ así que `libs.infra` y `libs/infra` describen la misma frontera. Los alias
       "command": "npm test" },
     { "name": "no-eval", "adapter": "semgrep",
       "paths": ["src/**/*.js"],
-      "semgrep": { "config": ".semgrep.yml", "severity": ["ERROR"] } }
+      "semgrep": { "config": ".semgrep.yml", "severity": ["ERROR"] } },
+    { "name": "no-api-to-infra", "adapter": "depcruise",
+      "paths": ["src/**/*.js"],
+      "depcruise": { "config": ".dependency-cruiser.js", "severity": ["error"] } }
   ]
 }
 ```
 
 Mirá `examples/monorepo/` y corré `./demo.sh` para ver PASS → FAIL → scoped → restore.
+`depcruise` requiere `npm install -g dependency-cruiser`; lee
+`summary.violations` y no confía en el exit code. ArchUnit se corre como test JVM
+con `command`.
 
 ### Políticas compartidas
 
@@ -211,9 +219,10 @@ No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
 
 - `banned` es regex: puede marcar un patrón dentro de un comentario. Para AST real
   usá el adapter `semgrep` (requiere el binario en `PATH`).
-- `arch` hoy solo entiende imports de Python. Producto → dependency-cruiser / ArchUnit.
-- `semgrep` no se instala solo: si falta el binario, el check falla con un mensaje
-  accionable en vez de saltearse.
+- `arch` cubre imports de Python, TS/JS, Java/Kotlin y C#; para capas y ciclos
+  más ricos en JS/TS usá `depcruise`; ArchUnit vía `command`.
+- `semgrep` y `depcruise` no se instalan solos: si falta el binario, el check
+  falla con un mensaje accionable en vez de saltearse.
 - `--changed` compara contra `HEAD` en git (incluye archivos untracked).
 - El binario no firma `agentkit.json`: la política es tan confiable como el repo.
 
@@ -223,7 +232,7 @@ No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
 cmd/guarda/main.go      # CLI
 internal/config/        # carga y valida agentkit.json
 internal/engine/        # discovery, --changed, reporte
-internal/adapters/      # banned, arch, command, semgrep
+internal/adapters/      # banned, arch, command, semgrep, depcruise
 internal/ctx/           # AGENTS.md + symlinks
 internal/glob/          # globs **, *, ?
 internal/scaffold/      # guarda init
@@ -235,6 +244,7 @@ examples/springboot-crud/  # fixture Java 21 / Spring Boot
 examples/dotnet-crud/      # fixture .NET 8
 examples/php-crud/         # fixture PHP 8
 examples/semgrep-js/       # fixture AST con semgrep (requiere el binario)
+examples/depcruise-js/     # fixture de grafo con dependency-cruiser
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
 ```
 
@@ -257,7 +267,7 @@ curl -s localhost:18080/api/users
 
 1. ~~Binario Go único (`guarda`), sin Python~~ ✅
 2. AST checks: semgrep ✅; `arch` nativo multi-lenguaje ✅; dependency-cruiser
-   (TS) y ArchUnit (JVM) opcionales para grafos avanzados.
+   ✅; ArchUnit vía `command` (librería JUnit, no CLI de grafo).
 3. Schema: `guarda schema` + `guarda validate` ✅.
 4. `--format sarif` para CI/code scanning ✅.
 5. Servidor MCP (`verify`, `decisions_for`) ✅.

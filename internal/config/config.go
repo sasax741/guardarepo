@@ -45,19 +45,27 @@ type SemgrepConfig struct {
 	Bin       string   `json:"bin"`
 }
 
+type DepcruiseConfig struct {
+	Config    string   `json:"config"`
+	Severity  []string `json:"severity"`
+	ExtraArgs []string `json:"extraArgs"`
+	Bin       string   `json:"bin"`
+}
+
 type Check struct {
-	Name     string        `json:"name"`
-	Adapter  string        `json:"adapter"`
-	Paths    []string      `json:"paths"`
-	Except   []string      `json:"except"`
-	Deny     []Deny        `json:"deny"`
-	Rule     Rule          `json:"rule"`
-	Semgrep  SemgrepConfig `json:"semgrep"`
-	Command  string        `json:"command"`
-	Always   bool          `json:"always"`
-	Requires StringList    `json:"requires"`
-	Timeout  string        `json:"timeout"`
-	Source   string        `json:"-"`
+	Name      string          `json:"name"`
+	Adapter   string          `json:"adapter"`
+	Paths     []string        `json:"paths"`
+	Except    []string        `json:"except"`
+	Deny      []Deny          `json:"deny"`
+	Rule      Rule            `json:"rule"`
+	Semgrep   SemgrepConfig   `json:"semgrep"`
+	Depcruise DepcruiseConfig `json:"depcruise"`
+	Command   string          `json:"command"`
+	Always    bool            `json:"always"`
+	Requires  StringList      `json:"requires"`
+	Timeout   string          `json:"timeout"`
+	Source    string          `json:"-"`
 }
 
 type Config struct {
@@ -66,7 +74,7 @@ type Config struct {
 	Sources []string `json:"-"`
 }
 
-var knownAdapters = map[string]bool{"banned": true, "arch": true, "command": true, "semgrep": true}
+var knownAdapters = map[string]bool{"banned": true, "arch": true, "command": true, "semgrep": true, "depcruise": true}
 
 const maxPolicyDepth = 32
 

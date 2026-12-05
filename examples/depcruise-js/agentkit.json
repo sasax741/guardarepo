@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "name": "no-api-to-infra",
+      "adapter": "depcruise",
+      "paths": ["src/**/*.js"],
+      "depcruise": {
+        "config": ".dependency-cruiser.js"
+      }
+    }
+  ]
+}

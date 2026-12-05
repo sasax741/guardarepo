@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Install semgrep
+        run: python -m pip install --quiet semgrep
       - run: go vet ./...
       - run: go test ./...
       - run: go build -o bin/guarda ./cmd/guarda
@@ -19,7 +21,7 @@ jobs:
         run: ./demo.sh /tmp/guarda-demo
       - name: Fixtures
         run: |
-          for d in monorepo springboot-crud dotnet-crud php-crud; do
+          for d in monorepo springboot-crud dotnet-crud php-crud semgrep-js; do
             echo "== $d =="
             ./bin/guarda guard --root "examples/$d"
           done

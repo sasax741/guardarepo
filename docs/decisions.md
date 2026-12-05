@@ -14,3 +14,9 @@ Eso mantiene el motor testeable y evita logs accidentales dentro del gate.
 
 Un adapter nuevo agrega un ejemplo ejecutable en `examples/` y cobertura en CI.
 Así el comportamiento queda demostrado, no solo documentado.
+
+## ADR-4: MCP es transporte, no un segundo motor
+
+`guarda mcp` habla JSON-RPC sobre stdio y reutiliza `engine.Run` y
+`docs/decisions.md`. No duplica reglas ni guarda estado: si el gate cambia, MCP
+cambia con él. La única dependencia es la stdlib.

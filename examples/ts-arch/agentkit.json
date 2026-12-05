@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "name": "api-no-infra",
+      "adapter": "arch",
+      "paths": ["src/api/**/*.ts"],
+      "deny": [
+        { "pattern": "src.infra", "message": "API must go through a use case, not infrastructure" }
+      ]
+    }
+  ]
+}

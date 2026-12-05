@@ -23,7 +23,7 @@ func Generate(root string) (string, error) {
 		b.WriteString("> Human notes: `docs/NOTES.md`; decisions: `docs/decisions.md`.\n")
 	}
 	b.WriteString("\n## Before you finish ANY change\n\n")
-	b.WriteString("Run `guarda` and fix every failure. Never report a task complete\nwith a failing `guarda`.\n\n")
+	b.WriteString("Run `guarda` (or the MCP `verify` tool) and fix every failure. Never report\na task complete with a failing gate.\n\n")
 
 	b.WriteString("## Repository layout\n\n")
 	if lang := DetectLanguage(root); lang != "" {
@@ -59,6 +59,7 @@ func Generate(root string) (string, error) {
 	b.WriteString("- `guarda guard --format sarif` - SARIF 2.1.0 for code scanning\n")
 	b.WriteString("- `guarda ctx` - regenerate this file and per-tool symlinks\n")
 	b.WriteString("- `guarda init` - scaffold agentkit.json and docs/decisions.md\n")
+	b.WriteString("- `guarda mcp` - MCP server over stdio (`verify`, `decisions_for`)\n")
 	return b.String(), nil
 }
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"github.com/sasax741/guardarepo/internal/config"
 	"github.com/sasax741/guardarepo/internal/ctx"
 	"github.com/sasax741/guardarepo/internal/engine"
+	"github.com/sasax741/guardarepo/internal/mcp"
 	"github.com/sasax741/guardarepo/internal/sarif"
 	"github.com/sasax741/guardarepo/internal/scaffold"
 	"github.com/sasax741/guardarepo/internal/schema"
@@ -25,7 +27,7 @@ func run(args []string) int {
 	command := "all"
 	if len(args) > 0 {
 		switch args[0] {
-		case "guard", "ctx", "all", "init", "validate", "schema", "version":
+		case "guard", "ctx", "all", "init", "validate", "schema", "version", "mcp":
 			command = args[0]
 			args = args[1:]
 		case "help", "-h", "--help":
@@ -52,6 +54,8 @@ func run(args []string) int {
 		return runSchema(args)
 	case "version":
 		return runVersion(args)
+	case "mcp":
+		return runMCP(args)
 	default:
 		return runAll(args)
 	}
@@ -239,6 +243,24 @@ func runVersion(args []string) int {
 	return 0
 }
 
+func runMCP(args []string) int {
+	fs := flag.NewFlagSet("mcp", flag.ContinueOnError)
+	rootFlag := fs.String("root", "", "repository root")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	root, err := resolveRoot(*rootFlag)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 2
+	}
+	if err := mcp.New(root, buildinfo.Version).Serve(context.Background(), os.Stdin, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "guarda mcp:", err)
+		return 1
+	}
+	return 0
+}
+
 func printUsage() {
 	fmt.Print(`guarda - agent-agnostic repo gate
 
@@ -250,6 +272,7 @@ usage:
   guarda validate [--root DIR]
   guarda schema
   guarda version
+  guarda mcp [--root DIR]
 `)
 }
 

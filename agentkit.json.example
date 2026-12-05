@@ -10,6 +10,14 @@
       ]
     },
     {
+      "name": "web-must-not-import-infra",
+      "adapter": "arch",
+      "paths": ["src/**/*.ts", "src/**/*.tsx"],
+      "deny": [
+        { "pattern": "libs.infra", "message": "UI must not import infrastructure" }
+      ]
+    },
+    {
       "name": "generic-escape-hatch",
       "adapter": "command",
       "always": true,

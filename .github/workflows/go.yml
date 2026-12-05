@@ -1,0 +1,26 @@
+name: go
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mvp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mvp/go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -o /tmp/guarda ./cmd/guarda
+      - name: Fixtures
+        run: |
+          for d in monorepo springboot-crud dotnet-crud php-crud; do
+            echo "== $d =="
+            GUARDA_ROOT="$PWD/../examples/$d" /tmp/guarda guard
+          done

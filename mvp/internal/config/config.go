@@ -1,0 +1,109 @@
+package config
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"regexp"
+)
+
+type Deny struct {
+	Pattern string `json:"pattern"`
+	Message string `json:"message"`
+}
+
+type StringList []string
+
+func (s *StringList) UnmarshalJSON(data []byte) error {
+	if len(data) > 0 && data[0] == '"' {
+		var one string
+		if err := json.Unmarshal(data, &one); err != nil {
+			return err
+		}
+		*s = StringList{one}
+		return nil
+	}
+	var many []string
+	if err := json.Unmarshal(data, &many); err != nil {
+		return err
+	}
+	*s = many
+	return nil
+}
+
+type Rule struct {
+	ForbidImport StringList `json:"forbidImport"`
+}
+
+type Check struct {
+	Name     string     `json:"name"`
+	Adapter  string     `json:"adapter"`
+	Paths    []string   `json:"paths"`
+	Except   []string   `json:"except"`
+	Deny     []Deny     `json:"deny"`
+	Rule     Rule       `json:"rule"`
+	Command  string     `json:"command"`
+	Always   bool       `json:"always"`
+	Requires StringList `json:"requires"`
+	Timeout  string     `json:"timeout"`
+}
+
+type Config struct {
+	Checks []Check `json:"checks"`
+}
+
+var knownAdapters = map[string]bool{"banned": true, "arch": true, "command": true}
+
+func Load(path string) (*Config, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var cfg Config
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	return &cfg, nil
+}
+
+func (c *Config) Validate() error {
+	if len(c.Checks) == 0 {
+		return fmt.Errorf("no checks defined")
+	}
+	seen := map[string]bool{}
+	for i, ch := range c.Checks {
+		if ch.Name == "" {
+			return fmt.Errorf("check #%d: missing name", i+1)
+		}
+		if seen[ch.Name] {
+			return fmt.Errorf("duplicate check %q", ch.Name)
+		}
+		seen[ch.Name] = true
+		if !knownAdapters[ch.Adapter] {
+			return fmt.Errorf("check %q: unknown adapter %q", ch.Name, ch.Adapter)
+		}
+		switch ch.Adapter {
+		case "banned":
+			if len(ch.Deny) == 0 {
+				return fmt.Errorf("check %q: adapter banned requires deny rules", ch.Name)
+			}
+			for _, d := range ch.Deny {
+				if _, err := regexp.Compile(d.Pattern); err != nil {
+					return fmt.Errorf("check %q: bad pattern %q: %w", ch.Name, d.Pattern, err)
+				}
+			}
+		case "arch":
+			if len(ch.Deny) == 0 && len(ch.Rule.ForbidImport) == 0 {
+				return fmt.Errorf("check %q: adapter arch requires deny or rule.forbidImport", ch.Name)
+			}
+		case "command":
+			if ch.Command == "" {
+				return fmt.Errorf("check %q: command is required", ch.Name)
+			}
+		}
+	}
+	return nil
+}

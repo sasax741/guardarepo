@@ -116,8 +116,23 @@ examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
 examples/springboot-crud/  # fixture Java/Spring Boot (static checks, sin JDK)
 examples/dotnet-crud/      # fixture ASP.NET Core (static checks, sin SDK)
 examples/php-crud/         # fixture PHP 8 + PDO (static checks, sin PHP)
+mvp/                    # MVP en Go: binario único, stdlib, tests de paridad
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
 ```
+
+## MVP en Go (`mvp/`)
+
+Binario único, solo stdlib. Mismos `agentkit.json`, adapters y salida que el spike.
+
+```bash
+cd mvp
+make test
+make build
+./bin/guarda guard --root ../examples/php-crud
+```
+
+Cubre `banned`, `arch`, `command`, `--changed`, `--only`, `--json`, `ctx` con
+symlinks, y tests de paridad contra los 4 fixtures. Ver [`mvp/README.md`](mvp/README.md).
 
 ## Fixtures funcionales (Docker)
 

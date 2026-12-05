@@ -9,10 +9,12 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sasax741/guardarepo/internal/adapters"
 	"github.com/sasax741/guardarepo/internal/buildinfo"
 	"github.com/sasax741/guardarepo/internal/config"
 	"github.com/sasax741/guardarepo/internal/ctx"
 	"github.com/sasax741/guardarepo/internal/engine"
+	"github.com/sasax741/guardarepo/internal/sarif"
 	"github.com/sasax741/guardarepo/internal/scaffold"
 	"github.com/sasax741/guardarepo/internal/schema"
 )
@@ -60,8 +62,14 @@ func runGuard(args []string) int {
 	rootFlag := fs.String("root", "", "repository root")
 	changed := fs.Bool("changed", false, "only checks affected by changed files")
 	only := fs.String("only", "", "comma-separated check names")
-	jsonOut := fs.Bool("json", false, "JSON output")
+	formatFlag := fs.String("format", "text", "output format: text, json, sarif")
+	jsonOut := fs.Bool("json", false, "JSON output (alias for --format json)")
 	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	format, err := resolveFormat(*formatFlag, *jsonOut)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
 	root, err := resolveRoot(*rootFlag)
@@ -74,11 +82,8 @@ func runGuard(args []string) int {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
-	if *jsonOut {
-		out, _ := json.MarshalIndent(report, "", "  ")
-		fmt.Println(string(out))
-	} else {
-		printReport(report)
+	if code := writeReport(report, format); code != 0 {
+		return code
 	}
 	if report.Pass() {
 		return 0
@@ -91,8 +96,14 @@ func runAll(args []string) int {
 	rootFlag := fs.String("root", "", "repository root")
 	changed := fs.Bool("changed", false, "only checks affected by changed files")
 	only := fs.String("only", "", "comma-separated check names")
-	jsonOut := fs.Bool("json", false, "JSON output")
+	formatFlag := fs.String("format", "text", "output format: text, json, sarif")
+	jsonOut := fs.Bool("json", false, "JSON output (alias for --format json)")
 	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	format, err := resolveFormat(*formatFlag, *jsonOut)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
 	root, err := resolveRoot(*rootFlag)
@@ -105,19 +116,22 @@ func runAll(args []string) int {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
-	if *jsonOut {
-		out, _ := json.MarshalIndent(report, "", "  ")
-		fmt.Println(string(out))
-	} else {
-		printReport(report)
-	}
 
 	stale := false
 	if fresh, err := ctx.Check(root); err == nil && !fresh {
 		stale = true
-		if !*jsonOut {
-			fmt.Fprintln(os.Stderr, "\ncontext stale: run `guarda ctx`")
-		}
+	}
+	if stale && format != "text" {
+		report.Violations = append(report.Violations, adapters.Violation{
+			Check:   "context-stale",
+			Message: "AGENTS.md is stale; run `guarda ctx`",
+		})
+	}
+	if code := writeReport(report, format); code != 0 {
+		return code
+	}
+	if stale && format == "text" {
+		fmt.Fprintln(os.Stderr, "\ncontext stale: run `guarda ctx`")
 	}
 	if report.Pass() && !stale {
 		return 0
@@ -229,14 +243,54 @@ func printUsage() {
 	fmt.Print(`guarda - agent-agnostic repo gate
 
 usage:
-  guarda [--root DIR] [--changed] [--only a,b] [--json]
-  guarda guard [--root DIR] [--changed] [--only a,b] [--json]
+  guarda [--root DIR] [--changed] [--only a,b] [--format text|json|sarif]
+  guarda guard [--root DIR] [--changed] [--only a,b] [--format text|json|sarif]
   guarda ctx [--root DIR] [--check]
   guarda init [--root DIR] [--force]
   guarda validate [--root DIR]
   guarda schema
   guarda version
 `)
+}
+
+func resolveFormat(format string, jsonOut bool) (string, error) {
+	if jsonOut {
+		if format != "text" && format != "json" {
+			return "", fmt.Errorf("--json conflicts with --format %s", format)
+		}
+		return "json", nil
+	}
+	switch format {
+	case "text", "json", "sarif":
+		return format, nil
+	default:
+		return "", fmt.Errorf("unknown format %q (use text, json or sarif)", format)
+	}
+}
+
+func writeReport(r *engine.Report, format string) int {
+	switch format {
+	case "text":
+		printReport(r)
+	case "json":
+		out, err := json.MarshalIndent(r, "", "  ")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "guarda:", err)
+			return 2
+		}
+		fmt.Println(string(out))
+	case "sarif":
+		out, err := sarif.Build(r)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "guarda:", err)
+			return 2
+		}
+		fmt.Print(string(out))
+	default:
+		fmt.Fprintf(os.Stderr, "guarda: unknown format %q (use text, json or sarif)\n", format)
+		return 2
+	}
+	return 0
 }
 
 func options(root string, changed bool, only string) engine.Options {

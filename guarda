@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# guarda — ¡Guardá tu repo!  (SPIKE, throwaway)
+# Usage: guarda [guard|ctx|all] [--changed] [--only a,b] [--json]
+set -uo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+case "${1:-all}" in
+  -h|--help|help)
+    echo "guarda — ¡Guardá tu repo!"
+    echo "usage: guarda [guard|ctx|all] [--changed] [--only a,b] [--json]"
+    exit 0 ;;
+esac
+
+cmd="${1:-all}"
+if [ $# -gt 0 ]; then shift; fi
+
+rc=0
+case "$cmd" in
+  guard)
+    python3 "$DIR/lib/runner.py" "$@"; rc=$? ;;
+  ctx)
+    python3 "$DIR/lib/agents_md.py" "$@"; rc=$? ;;
+  all|"")
+    python3 "$DIR/lib/agents_md.py" --check "$@"; rc=$?
+    python3 "$DIR/lib/runner.py" "$@"; r2=$?
+    if [ "$r2" -ne 0 ]; then rc=$r2; fi ;;
+  *)
+    echo "usage: guarda [guard|ctx|all]" >&2; exit 2 ;;
+esac
+exit "$rc"

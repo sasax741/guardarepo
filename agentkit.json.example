@@ -1,0 +1,20 @@
+{
+  "_comment": "Copy to your repo root as agentkit.json and adapt paths/checks.",
+  "checks": [
+    {
+      "name": "no-console-log",
+      "adapter": "banned",
+      "paths": ["src/**/*.js", "src/**/*.ts"],
+      "deny": [
+        { "pattern": "console\\.log\\(", "message": "no console.log in shipped code" }
+      ]
+    },
+    {
+      "name": "generic-escape-hatch",
+      "adapter": "command",
+      "always": true,
+      "requires": "package.json",
+      "command": "echo 'replace with: npm test'"
+    }
+  ]
+}

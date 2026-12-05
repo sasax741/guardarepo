@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "no-console-log",
+      "adapter": "banned",
+      "paths": ["apps/**/*.js"],
+      "deny": [
+        { "pattern": "console\\.log\\(", "message": "no console.log in shipped code" }
+      ]
+    },
+    {
+      "name": "py-no-print",
+      "adapter": "banned",
+      "paths": ["services/**/*.py", "libs/**/*.py"],
+      "deny": [
+        { "pattern": "^\\s*print\\(", "message": "no print(); use logging" }
+      ]
+    },
+    {
+      "name": "services-must-not-import-infra",
+      "adapter": "arch",
+      "paths": ["services/**/*.py"],
+      "rule": { "forbidImport": "libs.infra" }
+    },
+    {
+      "name": "unit-tests",
+      "adapter": "command",
+      "always": true,
+      "command": "PYTHONPATH=. python3 -m unittest discover -s services/api -t services/api -p 'test_*.py'"
+    }
+  ]
+}

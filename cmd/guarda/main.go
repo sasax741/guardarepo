@@ -9,8 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sasax741/guardarepo/internal/config"
 	"github.com/sasax741/guardarepo/internal/ctx"
 	"github.com/sasax741/guardarepo/internal/engine"
+	"github.com/sasax741/guardarepo/internal/scaffold"
+	"github.com/sasax741/guardarepo/internal/schema"
 )
 
 func main() { os.Exit(run(os.Args[1:])) }
@@ -19,9 +22,18 @@ func run(args []string) int {
 	command := "all"
 	if len(args) > 0 {
 		switch args[0] {
-		case "guard", "ctx", "all":
+		case "guard", "ctx", "all", "init", "validate", "schema":
 			command = args[0]
 			args = args[1:]
+		case "help", "-h", "--help":
+			printUsage()
+			return 0
+		default:
+			if !strings.HasPrefix(args[0], "-") {
+				fmt.Fprintf(os.Stderr, "guarda: unknown command %q\n\n", args[0])
+				printUsage()
+				return 2
+			}
 		}
 	}
 	switch command {
@@ -29,6 +41,12 @@ func run(args []string) int {
 		return runGuard(args)
 	case "ctx":
 		return runCtx(args)
+	case "init":
+		return runInit(args)
+	case "validate":
+		return runValidate(args)
+	case "schema":
+		return runSchema(args)
 	default:
 		return runAll(args)
 	}
@@ -135,6 +153,77 @@ func runCtx(args []string) int {
 	}
 	fmt.Println("  ok AGENTS.md regenerated (root + packages + symlinks)")
 	return 0
+}
+
+func runInit(args []string) int {
+	fs := flag.NewFlagSet("init", flag.ContinueOnError)
+	rootFlag := fs.String("root", "", "repository root")
+	force := fs.Bool("force", false, "overwrite agentkit.json")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	root, err := resolveRoot(*rootFlag)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 2
+	}
+	res, err := scaffold.Init(root, *force)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 1
+	}
+	fmt.Printf("  ok agentkit.json (%d checks: %s)\n", res.Checks, strings.Join(res.Languages, ", "))
+	if res.DecisionsCreated {
+		fmt.Println("  ok docs/decisions.md")
+	}
+	if err := ctx.Write(root); err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 2
+	}
+	fmt.Println("  ok AGENTS.md + symlinks")
+	return 0
+}
+
+func runValidate(args []string) int {
+	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
+	rootFlag := fs.String("root", "", "repository root")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	root, err := resolveRoot(*rootFlag)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 2
+	}
+	cfg, err := config.Load(filepath.Join(root, "agentkit.json"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "guarda:", err)
+		return 1
+	}
+	fmt.Printf("  ok agentkit.json (%d checks)\n", len(cfg.Checks))
+	return 0
+}
+
+func runSchema(args []string) int {
+	fs := flag.NewFlagSet("schema", flag.ContinueOnError)
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	fmt.Print(string(schema.JSON))
+	return 0
+}
+
+func printUsage() {
+	fmt.Print(`guarda - agent-agnostic repo gate
+
+usage:
+  guarda [--root DIR] [--changed] [--only a,b] [--json]
+  guarda guard [--root DIR] [--changed] [--only a,b] [--json]
+  guarda ctx [--root DIR] [--check]
+  guarda init [--root DIR] [--force]
+  guarda validate [--root DIR]
+  guarda schema
+`)
 }
 
 func options(root string, changed bool, only string) engine.Options {

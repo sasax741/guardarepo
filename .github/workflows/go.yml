@@ -17,6 +17,8 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
       - run: go build -o bin/guarda ./cmd/guarda
+      - name: Self-check
+        run: ./bin/guarda guard --root .
       - name: Demo (PASS -> FAIL -> restore)
         run: ./demo.sh /tmp/guarda-demo
       - name: Fixtures

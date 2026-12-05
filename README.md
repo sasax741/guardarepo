@@ -10,8 +10,8 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 - El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
 > **Estado: MVP.** El motor Go cubre `banned`, `arch`, `command`, `semgrep`,
-> `--changed`, `--only`, `--json` y la generación de `AGENTS.md`. Falta
-> dependency-cruiser/ArchUnit y validación de schema.
+> `init`, `validate`, `--changed`, `--only`, `--json` y `AGENTS.md`. Falta
+> dependency-cruiser/ArchUnit y SARIF.
 
 ---
 
@@ -46,10 +46,12 @@ go install github.com/sasax741/guardarepo/cmd/guarda@latest
 
 ```bash
 cp /ruta/a/guardarepo/bin/guarda .
-cp /ruta/a/guardarepo/agentkit.json.example agentkit.json
-./guarda ctx      # AGENTS.md + CLAUDE.md + .github/copilot-instructions.md
-./guarda          # frescura de contexto + todos los checks
+./guarda init      # detecta el stack: agentkit.json + docs/decisions.md
+./guarda           # frescura de contexto + todos los checks
 ```
+
+`init` no pisa un `agentkit.json` existente (`--force` para regenerarlo). Si tu
+stack no se detecta, partí de `agentkit.json.example`.
 
 O apuntando a cualquier repo sin copiar nada:
 
@@ -69,6 +71,9 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 | `guarda guard --only a,b` | Corre un subconjunto (útil en CI rápido) |
 | `guarda guard --json` | Reporte JSON |
 | `guarda ctx` | Regenera `AGENTS.md` y symlinks (`--check` solo verifica) |
+| `guarda init` | Detecta el stack y crea `agentkit.json`, `docs/decisions.md` y `AGENTS.md` |
+| `guarda validate` | Valida `agentkit.json` y sale 0/1 |
+| `guarda schema` | Imprime el JSON Schema (para autocompletado del editor) |
 
 `--root` (o `GUARDA_ROOT`) apunta a cualquier repo; si no, usa la raíz git o el
 directorio actual.
@@ -134,9 +139,13 @@ No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
 cmd/guarda/main.go      # CLI
 internal/config/        # carga y valida agentkit.json
 internal/engine/        # discovery, --changed, reporte
-internal/adapters/      # banned, arch, command
+internal/adapters/      # banned, arch, command, semgrep
 internal/ctx/           # AGENTS.md + symlinks
 internal/glob/          # globs **, *, ?
+internal/scaffold/      # guarda init
+internal/schema/        # JSON Schema embebido
+agentkit.json           # política del propio repo (dogfooding)
+docs/decisions.md       # ADRs del proyecto
 examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
 examples/springboot-crud/  # fixture Java 21 / Spring Boot
 examples/dotnet-crud/      # fixture .NET 8
@@ -164,7 +173,7 @@ curl -s localhost:18080/api/users
 
 1. ~~Binario Go único (`guarda`), sin Python~~ ✅
 2. AST checks: ~~semgrep~~ ✅; dependency-cruiser (TS) y ArchUnit (JVM).
-3. Validación de `agentkit.json` con schema embebido.
+3. Schema: `guarda schema` + `guarda validate` ✅.
 4. `--format sarif` para CI/code scanning.
 5. Servidor MCP opcional (`verify`, `decisions_for`).
 6. Separar motor genérico (OSS) de política por empresa (config/plugins).

@@ -21,3 +21,6 @@ jobs:
         run: |
           chmod +x guarda demo.sh
           ./demo.sh /tmp/guarda-demo
+
+      - name: Java/Spring Boot fixture (static checks, no JDK needed)
+        run: GUARDA_ROOT="$PWD/examples/springboot-crud" ./guarda guard

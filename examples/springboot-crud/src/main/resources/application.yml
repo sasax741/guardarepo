@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:crud
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8080

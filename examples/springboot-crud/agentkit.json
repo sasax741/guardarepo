@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "name": "no-system-out",
+      "adapter": "banned",
+      "paths": ["src/main/java/**/*.java"],
+      "deny": [
+        { "pattern": "System\\.out\\.print", "message": "use a logger (SLF4J), not System.out" }
+      ]
+    },
+    {
+      "name": "no-printstacktrace",
+      "adapter": "banned",
+      "paths": ["src/main/java/**/*.java"],
+      "deny": [
+        { "pattern": "printStackTrace\\(", "message": "log the exception, don't printStackTrace" }
+      ]
+    },
+    {
+      "name": "no-wildcard-cors",
+      "adapter": "banned",
+      "paths": ["src/main/java/**/*.java"],
+      "deny": [
+        { "pattern": "CrossOrigin\\(origins\\s*=\\s*\"\\*\"", "message": "no wildcard CORS" }
+      ]
+    },
+    {
+      "name": "no-ddl-auto-create",
+      "adapter": "banned",
+      "paths": ["src/main/resources/**/*.yml", "src/main/resources/**/*.yaml", "src/main/resources/**/*.properties"],
+      "deny": [
+        { "pattern": "ddl-auto:\\s*(create|create-drop)", "message": "use migrations; never ddl-auto create/create-drop" }
+      ]
+    },
+    {
+      "name": "controllers-must-not-import-repositories",
+      "adapter": "banned",
+      "paths": ["src/main/java/**/web/**/*.java"],
+      "deny": [
+        { "pattern": "import\\s+com\\.example\\.crud\\.user\\.UserRepository;", "message": "controllers depend on services, not repositories" }
+      ]
+    }
+  ]
+}

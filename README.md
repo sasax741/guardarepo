@@ -112,7 +112,8 @@ guarda                  # entrypoint
 lib/runner.py           # motor: config → adapters → reporte
 lib/agents_md.py        # genera AGENTS.md + symlinks
 checks/{banned,arch,command}.py
-examples/monorepo/      # repo de ejemplo autocontenido
+examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
+examples/springboot-crud/  # fixture Java/Spring Boot (static checks, sin JDK)
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
 ```
 

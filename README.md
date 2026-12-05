@@ -27,6 +27,17 @@ reglas se reescriben por prompt y se olvidan. `guarda` invierte eso:
 
 ## Quickstart
 
+### Instalar
+
+Descargá el binario de tu plataforma desde
+[Releases](https://github.com/sasax741/guardarepo/releases) (linux, macOS y
+Windows; amd64 y arm64), o:
+
+```bash
+go install github.com/sasax741/guardarepo/cmd/guarda@latest
+guarda version
+```
+
 ### Construir
 
 ```bash
@@ -34,12 +45,6 @@ git clone https://github.com/sasax741/guardarepo
 cd guardarepo
 make build            # ./bin/guarda
 ./bin/guarda guard --root examples/php-crud
-```
-
-También podés instalarlo en el `PATH`:
-
-```bash
-go install github.com/sasax741/guardarepo/cmd/guarda@latest
 ```
 
 ### Adoptarlo en tu repo
@@ -74,6 +79,7 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 | `guarda init` | Detecta el stack y crea `agentkit.json`, `docs/decisions.md` y `AGENTS.md` |
 | `guarda validate` | Valida `agentkit.json` y sale 0/1 |
 | `guarda schema` | Imprime el JSON Schema (para autocompletado del editor) |
+| `guarda version` | Versión, commit y fecha del binario |
 
 `--root` (o `GUARDA_ROOT`) apunta a cualquier repo; si no, usa la raíz git o el
 directorio actual.
@@ -178,6 +184,17 @@ curl -s localhost:18080/api/users
 5. Servidor MCP opcional (`verify`, `decisions_for`).
 6. Separar motor genérico (OSS) de política por empresa (config/plugins).
 
+## Release
+
+Los tags `v*` disparan `.github/workflows/release.yml` con GoReleaser y publican
+en GitHub Releases binarios linux/macOS/Windows (amd64/arm64), archivos
+`.tar.gz`/`.zip` y `checksums.txt`.
+
+```bash
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
+```
+
 ## Licencia
 
-MIT (pendiente de archivo `LICENSE`).
+MIT. Ver [`LICENSE`](LICENSE).

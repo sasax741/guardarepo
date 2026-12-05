@@ -1,0 +1,43 @@
+version: 2
+
+project_name: guarda
+
+builds:
+  - id: guarda
+    main: ./cmd/guarda
+    binary: guarda
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/sasax741/guardarepo/internal/buildinfo.Version={{.Version}}
+      - -X github.com/sasax741/guardarepo/internal/buildinfo.Commit={{.Commit}}
+      - -X github.com/sasax741/guardarepo/internal/buildinfo.Date={{.Date}}
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  draft: false
+  prerelease: auto

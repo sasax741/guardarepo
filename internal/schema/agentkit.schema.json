@@ -27,7 +27,7 @@
             "description": "Unique check name, used by --only and reports."
           },
           "adapter": {
-            "enum": ["banned", "arch", "command", "semgrep"]
+            "enum": ["banned", "arch", "command", "semgrep", "depcruise"]
           },
           "paths": {
             "type": "array",
@@ -72,6 +72,27 @@
               "severity": {
                 "type": "array",
                 "items": { "type": "string" }
+              },
+              "extraArgs": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "bin": {
+                "type": "string"
+              }
+            }
+          },
+          "depcruise": {
+            "type": "object",
+            "properties": {
+              "config": {
+                "type": "string",
+                "description": "Path to .dependency-cruiser.js; omit to auto-discover it."
+              },
+              "severity": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Only report these severities; empty reports all."
               },
               "extraArgs": {
                 "type": "array",

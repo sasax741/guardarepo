@@ -5,8 +5,8 @@
 
 ## Before you finish ANY change
 
-Run `guarda` and fix every failure. Never report a task complete
-with a failing `guarda`.
+Run `guarda` (or the MCP `verify` tool) and fix every failure. Never report
+a task complete with a failing gate.
 
 ## Repository layout
 
@@ -30,3 +30,4 @@ See [`docs/decisions.md`](docs/decisions.md).
 - `guarda guard --format sarif` - SARIF 2.1.0 for code scanning
 - `guarda ctx` - regenerate this file and per-tool symlinks
 - `guarda init` - scaffold agentkit.json and docs/decisions.md
+- `guarda mcp` - MCP server over stdio (`verify`, `decisions_for`)

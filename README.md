@@ -11,8 +11,8 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 
 > **Estado: MVP.** El motor Go cubre `banned`, `arch` (Python, TS/JS,
 > Java/Kotlin, C#), `command`, `semgrep`, `init`, `validate`, `--changed`,
-> `--only`, `--format sarif` y `AGENTS.md`. Falta dependency-cruiser/ArchUnit
-> para grafos avanzados y MCP.
+> `--only`, `--format sarif`, `mcp` y `AGENTS.md`. Falta dependency-cruiser/
+> ArchUnit para grafos avanzados.
 
 ---
 
@@ -82,6 +82,7 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 | `guarda validate` | Valida `agentkit.json` y sale 0/1 |
 | `guarda schema` | Imprime el JSON Schema (para autocompletado del editor) |
 | `guarda version` | Versión, commit y fecha del binario |
+| `guarda mcp` | Servidor MCP por stdio (`verify`, `decisions_for`) |
 
 `--root` (o `GUARDA_ROOT`) apunta a cualquier repo; si no, usa la raíz git o el
 directorio actual.
@@ -142,6 +143,32 @@ En GitHub Actions:
 
 `guarda` sale 1 si hay violaciones; `|| true` deja que el upload corra igual.
 Cada `ruleId` es el nombre del check (`no-console-log`, `no-eval`, ...).
+
+## MCP
+
+`guarda mcp` expone el gate por stdio, sin copiar el binario ni parsear la CLI:
+
+```json
+{
+  "mcpServers": {
+    "guarda": {
+      "command": "guarda",
+      "args": ["mcp", "--root", "/ruta/al/repo"]
+    }
+  }
+}
+```
+
+Herramientas:
+
+- **`verify`** — corre el gate completo (o `changed`/`only`) y devuelve
+  `PASS`/`FAIL` con cada violación en `file:line`. En `FAIL`, `isError` es true.
+- **`decisions_for`** — busca en `docs/decisions.md` (o `docs/decisions/*.md`)
+  las decisiones relevantes a un tema, pregunta o path.
+
+El agente llama `verify` antes de decir que terminó y `decisions_for` antes de
+cambiar arquitectura. El servidor reutiliza el mismo motor: no hay reglas
+duplicadas.
 
 ## Compatibilidad
 
@@ -207,7 +234,7 @@ curl -s localhost:18080/api/users
    (TS) y ArchUnit (JVM) opcionales para grafos avanzados.
 3. Schema: `guarda schema` + `guarda validate` ✅.
 4. `--format sarif` para CI/code scanning ✅.
-5. Servidor MCP opcional (`verify`, `decisions_for`).
+5. Servidor MCP (`verify`, `decisions_for`) ✅.
 6. Separar motor genérico (OSS) de política por empresa (config/plugins).
 
 ## Release

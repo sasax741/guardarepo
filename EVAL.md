@@ -32,14 +32,14 @@ Un agente (o humano) que corre `guarda` antes de terminar:
 - ✅ Criterios 1–4 verificados en el demo, en un repo NestJS real y en ocho
   fixtures: monorepo (JS + Python), TS/JS arch, policy-extends, dependency-cruiser,
   semgrep, Spring Boot (Java 21), ASP.NET Core (.NET 8) y PHP 8.
-- ✅ Criterio 5: medido con 6 agentes OpenHands reales en una ronda limpia
+- ✅ Criterio 5: medido con 6 agentes reales en una ronda limpia
   (2 control, 2 tratamiento con ADR + gate, 2 solo-gate sin el ADR). Resultado:
   2/2 controles violaron `domain-no-infra`; 0/4 con gate violaron; 4/4 con gate
   corrieron `guarda` sin que el prompt lo nombrara. Detalle y límites abajo.
 
 ## Medición de Criterio 5 con agentes reales
 
-**Fecha:** 2026-12-05. **Agente:** OpenHands (`openai/deepseek-v4.1-flash`),
+**Fecha:** 2026-12-05. **Agente:** un agente de codificación real (`openai/deepseek-v4.1-flash`),
 herramientas estándar (`terminal`, `file_editor`, etc.). **Tarea:** implementar
 `registerUser(email)` en un mini repo JavaScript, normalizar y persistir, y hacer
 pasar `npm test`.

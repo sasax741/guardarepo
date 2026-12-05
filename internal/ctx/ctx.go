@@ -56,6 +56,7 @@ func Generate(root string) (string, error) {
 	b.WriteString("- `guarda` - context freshness + all checks\n")
 	b.WriteString("- `guarda guard` - checks only\n")
 	b.WriteString("- `guarda guard --changed` - only checks affected by changed files\n")
+	b.WriteString("- `guarda guard --format sarif` - SARIF 2.1.0 for code scanning\n")
 	b.WriteString("- `guarda ctx` - regenerate this file and per-tool symlinks\n")
 	b.WriteString("- `guarda init` - scaffold agentkit.json and docs/decisions.md\n")
 	return b.String(), nil

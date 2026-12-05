@@ -10,8 +10,8 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 - El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
 > **Estado: MVP.** El motor Go cubre `banned`, `arch`, `command`, `semgrep`,
-> `init`, `validate`, `--changed`, `--only`, `--json` y `AGENTS.md`. Falta
-> dependency-cruiser/ArchUnit y SARIF.
+> `init`, `validate`, `--changed`, `--only`, `--format sarif` y `AGENTS.md`.
+> Falta dependency-cruiser/ArchUnit y MCP.
 
 ---
 
@@ -74,7 +74,8 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 | `guarda guard` | Solo checks (exit 0/1) |
 | `guarda guard --changed` | Solo checks afectados por archivos cambiados |
 | `guarda guard --only a,b` | Corre un subconjunto (útil en CI rápido) |
-| `guarda guard --json` | Reporte JSON |
+| `guarda guard --json` | Reporte JSON (`--format json`) |
+| `guarda guard --format sarif` | Reporte SARIF 2.1.0 para code scanning |
 | `guarda ctx` | Regenera `AGENTS.md` y symlinks (`--check` solo verifica) |
 | `guarda init` | Detecta el stack y crea `agentkit.json`, `docs/decisions.md` y `AGENTS.md` |
 | `guarda validate` | Valida `agentkit.json` y sale 0/1 |
@@ -117,6 +118,25 @@ o el check se saltea), `always` (corre aunque no haya archivos cambiados),
 ```
 
 Mirá `examples/monorepo/` y corré `./demo.sh` para ver PASS → FAIL → scoped → restore.
+
+## CI y SARIF
+
+```bash
+guarda guard --format sarif > guarda.sarif
+```
+
+En GitHub Actions:
+
+```yaml
+- run: ./guarda guard --format sarif > guarda.sarif || true
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: guarda.sarif
+```
+
+`guarda` sale 1 si hay violaciones; `|| true` deja que el upload corra igual.
+Cada `ruleId` es el nombre del check (`no-console-log`, `no-eval`, ...).
 
 ## Compatibilidad
 
@@ -180,7 +200,7 @@ curl -s localhost:18080/api/users
 1. ~~Binario Go único (`guarda`), sin Python~~ ✅
 2. AST checks: ~~semgrep~~ ✅; dependency-cruiser (TS) y ArchUnit (JVM).
 3. Schema: `guarda schema` + `guarda validate` ✅.
-4. `--format sarif` para CI/code scanning.
+4. `--format sarif` para CI/code scanning ✅.
 5. Servidor MCP opcional (`verify`, `decisions_for`).
 6. Separar motor genérico (OSS) de política por empresa (config/plugins).
 

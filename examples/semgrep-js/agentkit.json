@@ -1,0 +1,13 @@
+{
+  "checks": [
+    {
+      "name": "no-eval",
+      "adapter": "semgrep",
+      "paths": ["src/**/*.js"],
+      "semgrep": {
+        "config": ".semgrep.yml",
+        "severity": ["ERROR"]
+      }
+    }
+  ]
+}

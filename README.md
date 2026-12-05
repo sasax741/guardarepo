@@ -9,9 +9,9 @@ que cualquier agente (o humano) puede ejecutar antes de terminar.
 - Funciona con Copilot CLI, Claude Code, Devin, OpenHands, OpenCode, Crush, o a mano.
 - El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
-> **Estado: MVP.** El motor Go cubre `banned`, `arch`, `command`, `--changed`,
-> `--only`, `--json` y la generación de `AGENTS.md`. Falta AST real
-> (semgrep / ArchUnit / dependency-cruiser) y validación de schema.
+> **Estado: MVP.** El motor Go cubre `banned`, `arch`, `command`, `semgrep`,
+> `--changed`, `--only`, `--json` y la generación de `AGENTS.md`. Falta
+> dependency-cruiser/ArchUnit y validación de schema.
 
 ---
 
@@ -81,6 +81,7 @@ directorio actual.
 |---|---|---|
 | `banned` | Regex prohibido por glob, con `except` | `console.log`, `synchronize: true` |
 | `arch` | Fronteras de import (`deny` o `rule.forbidImport`) | `services` no importa `libs.infra` |
+| `semgrep` | Reglas semgrep (AST multi-lenguaje) | `eval(...)` en JS, `ddl-auto` en YAML |
 | `command` | Cualquier herramienta, cualquier lenguaje (exit code) | `npm test`, `go test ./...` |
 
 Campos útiles: `paths` (globs), `except` (globs), `requires` (path que debe existir
@@ -96,7 +97,10 @@ o el check se saltea), `always` (corre aunque no haya archivos cambiados),
       "paths": ["apps/**/*.js"],
       "deny": [{ "pattern": "console\\.log\\(", "message": "no console.log" }] },
     { "name": "unit-tests", "adapter": "command", "always": true,
-      "command": "npm test" }
+      "command": "npm test" },
+    { "name": "no-eval", "adapter": "semgrep",
+      "paths": ["src/**/*.js"],
+      "semgrep": { "config": ".semgrep.yml", "severity": ["ERROR"] } }
   ]
 }
 ```
@@ -116,8 +120,11 @@ No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
 
 ## Límites (honestos)
 
-- `banned` es regex: puede marcar un patrón dentro de un comentario. Producto → AST.
+- `banned` es regex: puede marcar un patrón dentro de un comentario. Para AST real
+  usá el adapter `semgrep` (requiere el binario en `PATH`).
 - `arch` hoy solo entiende imports de Python. Producto → dependency-cruiser / ArchUnit.
+- `semgrep` no se instala solo: si falta el binario, el check falla con un mensaje
+  accionable en vez de saltearse.
 - `--changed` compara contra `HEAD` en git (incluye archivos untracked).
 - El binario no firma `agentkit.json`: la política es tan confiable como el repo.
 
@@ -134,6 +141,7 @@ examples/monorepo/      # repo de ejemplo autocontenido (JS + Python)
 examples/springboot-crud/  # fixture Java 21 / Spring Boot
 examples/dotnet-crud/      # fixture .NET 8
 examples/php-crud/         # fixture PHP 8
+examples/semgrep-js/       # fixture AST con semgrep (requiere el binario)
 demo.sh                 # PASS → inyecta violaciones → FAIL → restaura
 ```
 
@@ -155,7 +163,7 @@ curl -s localhost:18080/api/users
 ## Roadmap
 
 1. ~~Binario Go único (`guarda`), sin Python~~ ✅
-2. AST checks: semgrep (multi-lenguaje) + dependency-cruiser (TS) + ArchUnit (JVM).
+2. AST checks: ~~semgrep~~ ✅; dependency-cruiser (TS) y ArchUnit (JVM).
 3. Validación de `agentkit.json` con schema embebido.
 4. `--format sarif` para CI/code scanning.
 5. Servidor MCP opcional (`verify`, `decisions_for`).

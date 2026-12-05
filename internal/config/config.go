@@ -35,24 +35,32 @@ type Rule struct {
 	ForbidImport StringList `json:"forbidImport"`
 }
 
+type SemgrepConfig struct {
+	Config    string   `json:"config"`
+	Severity  []string `json:"severity"`
+	ExtraArgs []string `json:"extraArgs"`
+	Bin       string   `json:"bin"`
+}
+
 type Check struct {
-	Name     string     `json:"name"`
-	Adapter  string     `json:"adapter"`
-	Paths    []string   `json:"paths"`
-	Except   []string   `json:"except"`
-	Deny     []Deny     `json:"deny"`
-	Rule     Rule       `json:"rule"`
-	Command  string     `json:"command"`
-	Always   bool       `json:"always"`
-	Requires StringList `json:"requires"`
-	Timeout  string     `json:"timeout"`
+	Name     string        `json:"name"`
+	Adapter  string        `json:"adapter"`
+	Paths    []string      `json:"paths"`
+	Except   []string      `json:"except"`
+	Deny     []Deny        `json:"deny"`
+	Rule     Rule          `json:"rule"`
+	Semgrep  SemgrepConfig `json:"semgrep"`
+	Command  string        `json:"command"`
+	Always   bool          `json:"always"`
+	Requires StringList    `json:"requires"`
+	Timeout  string        `json:"timeout"`
 }
 
 type Config struct {
 	Checks []Check `json:"checks"`
 }
 
-var knownAdapters = map[string]bool{"banned": true, "arch": true, "command": true}
+var knownAdapters = map[string]bool{"banned": true, "arch": true, "command": true, "semgrep": true}
 
 func Load(path string) (*Config, error) {
 	data, err := os.ReadFile(path)
@@ -102,6 +110,10 @@ func (c *Config) Validate() error {
 		case "command":
 			if ch.Command == "" {
 				return fmt.Errorf("check %q: command is required", ch.Name)
+			}
+		case "semgrep":
+			if ch.Semgrep.Config == "" {
+				return fmt.Errorf("check %q: semgrep.config is required", ch.Name)
 			}
 		}
 	}

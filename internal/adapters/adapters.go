@@ -33,6 +33,8 @@ func For(name string) (Adapter, bool) {
 		return Arch{}, true
 	case "command":
 		return Command{}, true
+	case "semgrep":
+		return Semgrep{}, true
 	}
 	return nil, false
 }

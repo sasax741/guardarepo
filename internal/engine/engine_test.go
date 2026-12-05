@@ -2,6 +2,7 @@ package engine
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 )
@@ -63,5 +64,18 @@ func TestExamplesPass(t *testing.T) {
 				t.Fatalf("expected pass, got %d violations: %+v", len(rep.Violations), rep.Violations)
 			}
 		})
+	}
+}
+
+func TestSemgrepExample(t *testing.T) {
+	if _, err := exec.LookPath("semgrep"); err != nil {
+		t.Skip("semgrep not installed")
+	}
+	rep, err := Run(Options{Root: filepath.Join("..", "..", "examples", "semgrep-js")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.Pass() {
+		t.Fatalf("expected pass, got %d violations: %+v", len(rep.Violations), rep.Violations)
 	}
 }

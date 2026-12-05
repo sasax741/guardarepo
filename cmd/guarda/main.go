@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sasax741/guardarepo/internal/buildinfo"
 	"github.com/sasax741/guardarepo/internal/config"
 	"github.com/sasax741/guardarepo/internal/ctx"
 	"github.com/sasax741/guardarepo/internal/engine"
@@ -22,7 +23,7 @@ func run(args []string) int {
 	command := "all"
 	if len(args) > 0 {
 		switch args[0] {
-		case "guard", "ctx", "all", "init", "validate", "schema":
+		case "guard", "ctx", "all", "init", "validate", "schema", "version":
 			command = args[0]
 			args = args[1:]
 		case "help", "-h", "--help":
@@ -47,6 +48,8 @@ func run(args []string) int {
 		return runValidate(args)
 	case "schema":
 		return runSchema(args)
+	case "version":
+		return runVersion(args)
 	default:
 		return runAll(args)
 	}
@@ -213,6 +216,15 @@ func runSchema(args []string) int {
 	return 0
 }
 
+func runVersion(args []string) int {
+	fs := flag.NewFlagSet("version", flag.ContinueOnError)
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	fmt.Println(buildinfo.String())
+	return 0
+}
+
 func printUsage() {
 	fmt.Print(`guarda - agent-agnostic repo gate
 
@@ -223,6 +235,7 @@ usage:
   guarda init [--root DIR] [--force]
   guarda validate [--root DIR]
   guarda schema
+  guarda version
 `)
 }
 

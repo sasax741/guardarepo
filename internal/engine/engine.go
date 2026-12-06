@@ -25,6 +25,7 @@ var excludedDirs = map[string]bool{
 type Options struct {
 	Root    string
 	Changed bool
+	Base    string
 	Only    []string
 }
 
@@ -48,7 +49,7 @@ func Run(opts Options) (*Report, error) {
 	}
 	changed := map[string]bool{}
 	if opts.Changed {
-		changed, err = ChangedFiles(opts.Root)
+		changed, err = ChangedFiles(opts.Root, opts.Base)
 		if err != nil {
 			return nil, err
 		}
@@ -134,7 +135,10 @@ func ListFiles(root string) ([]string, error) {
 	return files, err
 }
 
-func ChangedFiles(root string) (map[string]bool, error) {
+// ChangedFiles returns files changed since base (HEAD when empty), including
+// working-tree and untracked files. A base ref makes --changed usable on CI
+// checkouts where the branch diff is already committed.
+func ChangedFiles(root, base string) (map[string]bool, error) {
 	out := map[string]bool{}
 	git := func(args ...string) ([]byte, error) {
 		cmd := exec.Command("git", append([]string{"-C", root}, args...)...)
@@ -143,7 +147,13 @@ func ChangedFiles(root string) (map[string]bool, error) {
 	if _, err := git("rev-parse", "--is-inside-work-tree"); err != nil {
 		return nil, errors.New("--changed requires a git repository")
 	}
-	diff, _ := git("diff", "--name-only", "HEAD")
+	if base == "" {
+		base = "HEAD"
+	}
+	diff, err := git("diff", "--name-only", base)
+	if err != nil {
+		return nil, fmt.Errorf("git diff %s: %w", base, err)
+	}
 	untracked, _ := git("ls-files", "--others", "--exclude-standard")
 	for _, data := range [][]byte{diff, untracked} {
 		sc := bufio.NewScanner(bytes.NewReader(data))

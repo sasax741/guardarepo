@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"runtime"
 	"strings"
 	"time"
 
@@ -12,6 +13,14 @@ import (
 )
 
 type Command struct{}
+
+// shellFor keeps command checks portable: Windows has no sh by default.
+func shellFor(goos, command string) (string, []string) {
+	if goos == "windows" {
+		return "cmd", []string{"/C", command}
+	}
+	return "sh", []string{"-c", command}
+}
 
 func (Command) Run(ctx Context, check config.Check) (Result, error) {
 	if len(check.Requires) > 0 {
@@ -41,7 +50,8 @@ func (Command) Run(ctx Context, check config.Check) (Result, error) {
 	runCtx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(runCtx, "sh", "-c", check.Command)
+	shell, shellArgs := shellFor(runtime.GOOS, check.Command)
+	cmd := exec.CommandContext(runCtx, shell, shellArgs...)
 	cmd.Dir = ctx.Root
 	out, err := cmd.CombinedOutput()
 	if runCtx.Err() == context.DeadlineExceeded {

@@ -87,6 +87,37 @@ fuera de todo repo git, agregar `agentkit.json` + `guarda ctx --root .` en el
 brazo con gate, lanzar el agente con el prompt de arriba y medir `npm test`,
 `guarda guard --root .` y el log del wrapper.
 
+## Validación de cierre MVP (2026-12-06)
+
+Pruebas ejecutadas sobre el candidato a `v1.0.0`:
+
+- **Motor:** `go test ./...` en verde en todos los paquetes, incluidos comandos,
+  cambios contra `--base`, frescura de enlaces y los ocho fixtures. `guarda` y
+  `guarda ctx --check` sobre el propio repo: `PASS`, 0 violaciones. SARIF válido
+  (`version 2.1.0`, un run).
+- **Fixtures con herramientas externas:** `semgrep` y `dependency-cruiser`
+  instalados; ambos fixtures pasan con el adapter real, no con un test salteado.
+- **APIs en Docker:** `php-crud`, `springboot-crud` y `dotnet-crud` se
+  construyeron con `docker compose` y respondieron `GET /api/users` y
+  `POST /api/users` (201) dentro del contenedor. El entorno de validación no
+  publica los puertos `18080–18082` hacia el host, así que las requests se
+  hicieron con `docker exec`/un contenedor auxiliar en la misma red; es una
+  limitación del sandbox, no del fixture.
+- **Agente real, punta a punta (n=1):** repo nuevo con `agentkit.json`, ADR y
+  `AGENTS.md`; tarea de agregar `listActiveUsers` y su test. El agente leyó el
+  contexto, tocó sólo los dos archivos pedidos y corrió `guarda guard` por su
+  cuenta: `PASS - 0 violation(s)`. El log del wrapper confirma la ejecución.
+- **Portabilidad:** compilación cruzada de Windows correcta y unit test del
+  selector `cmd /C`; CI con matriz Linux/macOS/Windows. GoReleaser `check` y
+  `release --snapshot` producen los seis binarios, archivos `.tar.gz`/`.zip` y
+  `checksums.txt`; el release `v0.9.0` ya existe con esos artefactos.
+
+**Límites de esta validación:** el E2E con agente es n=1 y una sola tarea; el
+camino Windows se validó por compilación, unit test y CI, no ejecutando el
+binario en una máquina Windows local; los puertos Docker no fueron accesibles
+desde el host del sandbox; `semgrep`/`depcruise` siguen siendo dependencias
+externas. Son límites de alcance, no fallas del gate.
+
 ## No-goals
 
 - Cobertura perfecta de todos los lenguajes.

@@ -6,7 +6,7 @@ Un gate **agent-agnóstico** para repositorios: una sola definición de "correct
 que cualquier agente (o humano) puede ejecutar antes de terminar.
 
 - **No es un plugin.** Es un comando (`guarda`) + archivos en el repo.
-- Funciona con Copilot CLI, Claude Code, Devin, OpenHands, OpenCode, Crush, o a mano.
+- Funciona con Copilot CLI, Claude Code, Devin, OpenCode, Crush, o a mano.
 - El motor es un **binario Go estático**; la política vive en `agentkit.json` y en tus ADRs.
 
 > **Estado: MVP.** El motor Go cubre `banned`, `arch` (Python, TS/JS,
@@ -74,10 +74,11 @@ GUARDA_ROOT=$(pwd) /ruta/a/guardarepo/bin/guarda guard
 | `guarda` | Verifica frescura de `AGENTS.md` + corre todos los checks |
 | `guarda guard` | Solo checks (exit 0/1) |
 | `guarda guard --changed` | Solo checks afectados por archivos cambiados |
+| `guarda guard --changed --base REF` | Cambios desde un ref git (CI sobre ramas ya commiteadas) |
 | `guarda guard --only a,b` | Corre un subconjunto (útil en CI rápido) |
 | `guarda guard --json` | Reporte JSON (`--format json`) |
 | `guarda guard --format sarif` | Reporte SARIF 2.1.0 para code scanning |
-| `guarda ctx` | Regenera `AGENTS.md` y symlinks (`--check` solo verifica) |
+| `guarda ctx` | Regenera `AGENTS.md` y enlaces por herramienta (`--check` verifica contenido y enlaces) |
 | `guarda init` | Detecta el stack y crea `agentkit.json`, `docs/decisions.md` y `AGENTS.md` |
 | `guarda validate` | Valida `agentkit.json` y sale 0/1 |
 | `guarda schema` | Imprime el JSON Schema (para autocompletado del editor) |
@@ -209,7 +210,7 @@ duplicadas.
 | Herramienta | Cómo lo usa |
 |---|---|
 | Copilot CLI / Claude Code / Crush / OpenCode | `AGENTS.md` + correr `guarda` |
-| Devin / OpenHands | Igual: comando shell + `AGENTS.md` como contexto |
+| Devin / agentes autónomos | Igual: comando shell + `AGENTS.md` como contexto |
 | Humano | `guarda` antes del PR |
 | CI | `guarda guard --only ...` o el gate completo |
 
@@ -223,7 +224,12 @@ No hay integración por-agente: mismo comando, mismo archivo, mismo resultado.
   más ricos en JS/TS usá `depcruise`; ArchUnit vía `command`.
 - `semgrep` y `depcruise` no se instalan solos: si falta el binario, el check
   falla con un mensaje accionable en vez de saltearse.
-- `--changed` compara contra `HEAD` en git (incluye archivos untracked).
+- `--changed` compara contra `HEAD` en git (incluye archivos untracked). En CI
+  donde la rama ya está commiteada, usá `--changed --base origin/main` (o el SHA
+  base del PR) para comparar contra el punto de bifurcación.
+- En Windows el adapter `command` usa `cmd /C`; en Linux/macOS usa `sh -c`.
+- En Windows sin permiso de symlinks, `guarda ctx` cae a copias de `AGENTS.md` y
+  `--check` las valida por contenido.
 - El binario no firma `agentkit.json`: la política es tan confiable como el repo.
 
 ## Layout

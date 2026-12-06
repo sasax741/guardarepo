@@ -52,6 +52,7 @@ func TestParseDepcruiseTopLevel(t *testing.T) {
 }
 
 func TestDepcruiseRuns(t *testing.T) {
+	requirePOSIXShell(t)
 	dir := t.TempDir()
 	script := filepath.Join(dir, "fake-depcruise")
 	body := `#!/bin/sh
@@ -83,6 +84,7 @@ exit 1
 }
 
 func TestDepcruiseAdvisedExitWithoutDetails(t *testing.T) {
+	requirePOSIXShell(t)
 	dir := t.TempDir()
 	script := writeDepcruiseScript(t, dir, `{"summary":{"violations":[],"advisedExitCode":1}}`)
 	check := config.Check{
@@ -101,6 +103,7 @@ func TestDepcruiseAdvisedExitWithoutDetails(t *testing.T) {
 }
 
 func TestDepcruiseSeverityFilterPasses(t *testing.T) {
+	requirePOSIXShell(t)
 	dir := t.TempDir()
 	script := writeDepcruiseScript(t, dir, `{"summary":{"violations":[{"type":"dependency","from":"a.js","to":"b.js","rule":{"name":"warn-rule","severity":"warn"}}],"advisedExitCode":1}}`)
 	check := config.Check{

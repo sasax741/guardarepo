@@ -56,12 +56,19 @@ func Generate(root string) (string, error) {
 	b.WriteString("- `guarda` - context freshness + all checks\n")
 	b.WriteString("- `guarda guard` - checks only\n")
 	b.WriteString("- `guarda guard --changed` - only checks affected by changed files\n")
+	b.WriteString("- `guarda guard --changed --base REF` - changed since a git ref (CI)\n")
 	b.WriteString("- `guarda guard --format sarif` - SARIF 2.1.0 for code scanning\n")
 	b.WriteString("- `guarda ctx` - regenerate this file and per-tool symlinks\n")
 	b.WriteString("- `guarda init` - scaffold agentkit.json and docs/decisions.md\n")
 	b.WriteString("- `guarda mcp` - MCP server over stdio (`verify`, `decisions_for`)\n")
 	b.WriteString("- `guarda policy` - effective policy and where each check comes from\n")
 	return b.String(), nil
+}
+
+var toolLinks = []struct{ path, target string }{
+	{"CLAUDE.md", "AGENTS.md"},
+	{"CRUSH.md", "AGENTS.md"},
+	{".github/copilot-instructions.md", "../AGENTS.md"},
 }
 
 func Write(root string) error {
@@ -72,12 +79,7 @@ func Write(root string) error {
 	if err := os.WriteFile(filepath.Join(root, "AGENTS.md"), []byte(content), 0o644); err != nil {
 		return err
 	}
-	links := []struct{ path, target string }{
-		{"CLAUDE.md", "AGENTS.md"},
-		{"CRUSH.md", "AGENTS.md"},
-		{".github/copilot-instructions.md", "../AGENTS.md"},
-	}
-	for _, l := range links {
+	for _, l := range toolLinks {
 		p := filepath.Join(root, filepath.FromSlash(l.path))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			return err
@@ -102,7 +104,16 @@ func Check(root string) (bool, error) {
 	if err != nil {
 		return false, nil
 	}
-	return string(data) == content, nil
+	if string(data) != content {
+		return false, nil
+	}
+	for _, l := range toolLinks {
+		linkData, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(l.path)))
+		if err != nil || string(linkData) != content {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 func modules(root string) []string {

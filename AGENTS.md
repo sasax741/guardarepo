@@ -27,6 +27,7 @@ See [`docs/decisions.md`](docs/decisions.md).
 - `guarda` - context freshness + all checks
 - `guarda guard` - checks only
 - `guarda guard --changed` - only checks affected by changed files
+- `guarda guard --changed --base REF` - changed since a git ref (CI)
 - `guarda guard --format sarif` - SARIF 2.1.0 for code scanning
 - `guarda ctx` - regenerate this file and per-tool symlinks
 - `guarda init` - scaffold agentkit.json and docs/decisions.md

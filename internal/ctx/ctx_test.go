@@ -58,4 +58,15 @@ func TestWriteAndCheck(t *testing.T) {
 			t.Fatalf("missing %s: %v", link, err)
 		}
 	}
+
+	if err := os.Remove(filepath.Join(dir, "CLAUDE.md")); err != nil {
+		t.Fatal(err)
+	}
+	fresh, err = Check(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fresh {
+		t.Fatal("expected stale after removing CLAUDE.md")
+	}
 }

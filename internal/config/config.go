@@ -53,19 +53,20 @@ type DepcruiseConfig struct {
 }
 
 type Check struct {
-	Name      string          `json:"name"`
-	Adapter   string          `json:"adapter"`
-	Paths     []string        `json:"paths"`
-	Except    []string        `json:"except"`
-	Deny      []Deny          `json:"deny"`
-	Rule      Rule            `json:"rule"`
-	Semgrep   SemgrepConfig   `json:"semgrep"`
-	Depcruise DepcruiseConfig `json:"depcruise"`
-	Command   string          `json:"command"`
-	Always    bool            `json:"always"`
-	Requires  StringList      `json:"requires"`
-	Timeout   string          `json:"timeout"`
-	Source    string          `json:"-"`
+	Name           string          `json:"name"`
+	Adapter        string          `json:"adapter"`
+	Paths          []string        `json:"paths"`
+	Except         []string        `json:"except"`
+	Deny           []Deny          `json:"deny"`
+	Rule           Rule            `json:"rule"`
+	Semgrep        SemgrepConfig   `json:"semgrep"`
+	Depcruise      DepcruiseConfig `json:"depcruise"`
+	Command        string          `json:"command"`
+	CommandWindows string          `json:"command_windows,omitempty"`
+	Always         bool            `json:"always"`
+	Requires       StringList      `json:"requires"`
+	Timeout        string          `json:"timeout"`
+	Source         string          `json:"-"`
 }
 
 type Config struct {

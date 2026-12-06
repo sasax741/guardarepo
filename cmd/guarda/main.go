@@ -15,6 +15,7 @@ import (
 	"github.com/sasax741/guardarepo/internal/config"
 	"github.com/sasax741/guardarepo/internal/ctx"
 	"github.com/sasax741/guardarepo/internal/engine"
+	"github.com/sasax741/guardarepo/internal/logo"
 	"github.com/sasax741/guardarepo/internal/mcp"
 	"github.com/sasax741/guardarepo/internal/sarif"
 	"github.com/sasax741/guardarepo/internal/scaffold"
@@ -67,6 +68,7 @@ func runGuard(args []string) int {
 	fs := flag.NewFlagSet("guard", flag.ContinueOnError)
 	rootFlag := fs.String("root", "", "repository root")
 	changed := fs.Bool("changed", false, "only checks affected by changed files")
+	base := fs.String("base", "", "git ref for --changed (default HEAD)")
 	only := fs.String("only", "", "comma-separated check names")
 	formatFlag := fs.String("format", "text", "output format: text, json, sarif")
 	jsonOut := fs.Bool("json", false, "JSON output (alias for --format json)")
@@ -83,7 +85,8 @@ func runGuard(args []string) int {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
-	report, err := engine.Run(options(root, *changed, *only))
+	printLogo(format)
+	report, err := engine.Run(options(root, *changed, *base, *only))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
@@ -101,6 +104,7 @@ func runAll(args []string) int {
 	fs := flag.NewFlagSet("all", flag.ContinueOnError)
 	rootFlag := fs.String("root", "", "repository root")
 	changed := fs.Bool("changed", false, "only checks affected by changed files")
+	base := fs.String("base", "", "git ref for --changed (default HEAD)")
 	only := fs.String("only", "", "comma-separated check names")
 	formatFlag := fs.String("format", "text", "output format: text, json, sarif")
 	jsonOut := fs.Bool("json", false, "JSON output (alias for --format json)")
@@ -117,7 +121,8 @@ func runAll(args []string) int {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
-	report, err := engine.Run(options(root, *changed, *only))
+	printLogo(format)
+	report, err := engine.Run(options(root, *changed, *base, *only))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
@@ -317,12 +322,20 @@ func runMCP(args []string) int {
 	return 0
 }
 
+func printLogo(format string) {
+	if format != "text" || !logo.EnabledForRun() {
+		return
+	}
+	fmt.Print(logo.Render(logo.ColorEnabled()))
+}
+
 func printUsage() {
+	fmt.Print(logo.Render(logo.ColorEnabled()))
 	fmt.Print(`guarda - agent-agnostic repo gate
 
 usage:
-  guarda [--root DIR] [--changed] [--only a,b] [--format text|json|sarif]
-  guarda guard [--root DIR] [--changed] [--only a,b] [--format text|json|sarif]
+  guarda [--root DIR] [--changed] [--base REF] [--only a,b] [--format text|json|sarif]
+  guarda guard [--root DIR] [--changed] [--base REF] [--only a,b] [--format text|json|sarif]
   guarda ctx [--root DIR] [--check]
   guarda init [--root DIR] [--force]
   guarda validate [--root DIR]
@@ -373,8 +386,8 @@ func writeReport(r *engine.Report, format string) int {
 	return 0
 }
 
-func options(root string, changed bool, only string) engine.Options {
-	opts := engine.Options{Root: root, Changed: changed}
+func options(root string, changed bool, base, only string) engine.Options {
+	opts := engine.Options{Root: root, Changed: changed, Base: base}
 	for _, name := range strings.Split(only, ",") {
 		if name = strings.TrimSpace(name); name != "" {
 			opts.Only = append(opts.Only, name)

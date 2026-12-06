@@ -47,6 +47,7 @@ func TestParseSemgrepErrors(t *testing.T) {
 }
 
 func TestSemgrepRuns(t *testing.T) {
+	requirePOSIXShell(t)
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "a.js"), []byte("const x = 1;\neval(x);\n"), 0o644); err != nil {
 		t.Fatal(err)

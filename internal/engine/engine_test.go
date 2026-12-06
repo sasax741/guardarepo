@@ -107,3 +107,45 @@ func TestSemgrepExample(t *testing.T) {
 		t.Fatalf("expected pass, got %d violations: %+v", len(rep.Violations), rep.Violations)
 	}
 }
+
+func git(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+}
+
+func TestChangedFilesBaseRef(t *testing.T) {
+	dir := t.TempDir()
+	git(t, dir, "init", "-q")
+	git(t, dir, "config", "user.email", "test@example.com")
+	git(t, dir, "config", "user.name", "test")
+	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git(t, dir, "add", "a.txt")
+	git(t, dir, "commit", "-qm", "base")
+	if err := os.WriteFile(filepath.Join(dir, "b.txt"), []byte("b"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git(t, dir, "add", "b.txt")
+	git(t, dir, "commit", "-qm", "branch change")
+
+	changed, err := ChangedFiles(dir, "HEAD~1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !changed["b.txt"] || changed["a.txt"] {
+		t.Fatalf("changed = %v, want only b.txt", changed)
+	}
+
+	changed, err = ChangedFiles(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(changed) != 0 {
+		t.Fatalf("changed since HEAD = %v, want empty", changed)
+	}
+}

@@ -32,16 +32,83 @@ reglas se reescriben por prompt y se olvidan. `guarda` invierte eso:
 
 ## Quickstart
 
-### Instalar
+### Instalación paso a paso
 
-Descargá el binario de tu plataforma desde
-[Releases](https://github.com/sasax741/guardarepo/releases) (linux, macOS y
-Windows; amd64 y arm64), o:
+**1. Descargá el binario correcto** desde
+[Releases](https://github.com/sasax741/guardarepo/releases). Elegí según tu
+sistema y arquitectura:
+
+| Sistema | Archivo |
+|---|---|
+| Linux x86_64 | `guarda_<version>_linux_amd64.tar.gz` |
+| Linux ARM64 | `guarda_<version>_linux_arm64.tar.gz` |
+| macOS Intel | `guarda_<version>_darwin_amd64.tar.gz` |
+| macOS Apple Silicon | `guarda_<version>_darwin_arm64.tar.gz` |
+| Windows x86_64 | `guarda_<version>_windows_amd64.zip` |
+| Windows ARM64 | `guarda_<version>_windows_arm64.zip` |
+
+**2. Descomprimí y dejá `guarda` en el `PATH`.**
+
+Linux/macOS (cambiá el nombre del archivo por el que bajaste):
+
+```bash
+tar -xzf guarda_1.0.0_linux_amd64.tar.gz
+chmod +x guarda
+mkdir -p ~/.local/bin
+install -m 755 guarda ~/.local/bin/guarda
+export PATH="$HOME/.local/bin:$PATH"   # agregalo a ~/.bashrc o ~/.zshrc
+```
+
+Si preferís una instalación global: `sudo install -m 755 guarda /usr/local/bin/guarda`.
+
+En macOS, si Gatekeeper bloquea el binario:
+
+```bash
+xattr -d com.apple.quarantine ~/.local/bin/guarda 2>/dev/null || true
+```
+
+Windows PowerShell:
+
+```powershell
+Expand-Archive .\guarda_1.0.0_windows_amd64.zip -DestinationPath .
+New-Item -ItemType Directory -Force "$env:USERPROFILE\bin" | Out-Null
+Move-Item .\guarda.exe "$env:USERPROFILE\bin\guarda.exe" -Force
+$env:Path += ";$env:USERPROFILE\bin"
+```
+
+Para que quede permanente, agregá `%USERPROFILE%\bin` al `PATH` del usuario
+desde “Variables de entorno”.
+
+**3. Verificá la instalación:**
+
+```bash
+guarda version
+```
+
+**4. Usalo en tu repo:**
+
+```bash
+cd mi-repo
+guarda init      # crea agentkit.json, docs/decisions.md, AGENTS.md y enlaces
+guarda           # valida contexto + todos los checks
+git add agentkit.json AGENTS.md docs/decisions.md \
+        CLAUDE.md CRUSH.md .github/copilot-instructions.md
+git commit -m "chore: add repo guardrails"
+```
+
+`init` no pisa un `agentkit.json` existente (`--force` para regenerarlo). Si tu
+stack no se detecta, partí de `agentkit.json.example`.
+
+### Alternativa con Go
+
+Si tenés Go instalado:
 
 ```bash
 go install github.com/sasax741/guardarepo/cmd/guarda@latest
 guarda version
 ```
+
+Asegurate de que `$(go env GOPATH)/bin` esté en el `PATH`.
 
 ### Construir
 

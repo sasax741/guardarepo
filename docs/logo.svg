@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="250" viewBox="0 0 780 250" role="img" aria-labelledby="title desc">
+  <title id="title">guarda</title>
+  <desc id="desc">Logo de caracteres con degradado verde y el lema guardá tu repo.</desc>
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7bffd4"/>
+      <stop offset="0.35" stop-color="#35e39b"/>
+      <stop offset="0.7" stop-color="#13a86f"/>
+      <stop offset="1" stop-color="#076347"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b6b4f"/>
+      <stop offset="1" stop-color="#0a2b21"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="780" height="250" rx="16" fill="#06110d"/>
+  <rect x="1.5" y="1.5" width="777" height="247" rx="15" fill="none" stroke="url(#frame)" stroke-width="3"/>
+
+  <circle cx="28" cy="26" r="5" fill="#17c98a"/>
+  <circle cx="46" cy="26" r="5" fill="#0e7a58"/>
+  <circle cx="64" cy="26" r="5" fill="#084a36"/>
+  <text x="588" y="31" fill="#2f8f6c" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1">AGENT-AGNOSTIC REPO GATE</text>
+
+  <g fill="url(#green)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" xml:space="preserve" filter="url(#glow)">
+    <text x="30" y="78">   ██████╗ ██╗   ██╗ █████╗ ██████╗ ██████╗  █████╗</text>
+    <text x="30" y="102">  ██╔════╝ ██║   ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗</text>
+    <text x="30" y="126">  ██║  ███╗██║   ██║███████║██████╔╝██║  ██║███████║</text>
+    <text x="30" y="150">  ██║   ██║██║   ██║██╔══██║██╔══██╗██║  ██║██╔══██║</text>
+    <text x="30" y="174">  ╚██████╔╝╚██████╔╝██║  ██║██║  ██║██████╔╝██║  ██║</text>
+    <text x="30" y="198">   ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝</text>
+  </g>
+
+  <text x="32" y="228" fill="#5ee3ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">guardá tu repo <tspan fill="#2b7f62">—</tspan> the why, enforced.</text>
+</svg>

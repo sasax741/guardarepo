@@ -1,5 +1,9 @@
 # guardARepo
 
+<p align="center">
+  <img src="docs/logo.svg" width="680" alt="guarda — guardá tu repo, the why enforced">
+</p>
+
 **¡Guardá tu repo! — the why, enforced.**
 
 Un gate **agent-agnóstico** para repositorios: una sola definición de "correcto"
@@ -47,6 +51,10 @@ cd guardarepo
 make build            # ./bin/guarda
 ./bin/guarda guard --root examples/php-crud
 ```
+
+En una terminal interactiva, `guarda` muestra el logo con un degradado verde.
+No aparece cuando la salida está pipeada, con `--format json|sarif`, ni con
+`NO_COLOR=1` o `GUARDA_NO_LOGO=1`; así los scripts y el CI reciben solo datos.
 
 ### Adoptarlo en tu repo
 

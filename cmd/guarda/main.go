@@ -15,6 +15,7 @@ import (
 	"github.com/sasax741/guardarepo/internal/config"
 	"github.com/sasax741/guardarepo/internal/ctx"
 	"github.com/sasax741/guardarepo/internal/engine"
+	"github.com/sasax741/guardarepo/internal/logo"
 	"github.com/sasax741/guardarepo/internal/mcp"
 	"github.com/sasax741/guardarepo/internal/sarif"
 	"github.com/sasax741/guardarepo/internal/scaffold"
@@ -84,6 +85,7 @@ func runGuard(args []string) int {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
+	printLogo(format)
 	report, err := engine.Run(options(root, *changed, *base, *only))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
@@ -119,6 +121,7 @@ func runAll(args []string) int {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
 		return 2
 	}
+	printLogo(format)
 	report, err := engine.Run(options(root, *changed, *base, *only))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "guarda:", err)
@@ -319,7 +322,15 @@ func runMCP(args []string) int {
 	return 0
 }
 
+func printLogo(format string) {
+	if format != "text" || !logo.EnabledForRun() {
+		return
+	}
+	fmt.Print(logo.Render(logo.ColorEnabled()))
+}
+
 func printUsage() {
+	fmt.Print(logo.Render(logo.ColorEnabled()))
 	fmt.Print(`guarda - agent-agnostic repo gate
 
 usage:

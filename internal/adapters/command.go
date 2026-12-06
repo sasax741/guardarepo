@@ -22,6 +22,13 @@ func shellFor(goos, command string) (string, []string) {
 	return "sh", []string{"-c", command}
 }
 
+func commandFor(goos string, check config.Check) string {
+	if goos == "windows" && check.CommandWindows != "" {
+		return check.CommandWindows
+	}
+	return check.Command
+}
+
 func (Command) Run(ctx Context, check config.Check) (Result, error) {
 	if len(check.Requires) > 0 {
 		found := false
@@ -50,7 +57,7 @@ func (Command) Run(ctx Context, check config.Check) (Result, error) {
 	runCtx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	shell, shellArgs := shellFor(runtime.GOOS, check.Command)
+	shell, shellArgs := shellFor(runtime.GOOS, commandFor(runtime.GOOS, check))
 	cmd := exec.CommandContext(runCtx, shell, shellArgs...)
 	cmd.Dir = ctx.Root
 	out, err := cmd.CombinedOutput()

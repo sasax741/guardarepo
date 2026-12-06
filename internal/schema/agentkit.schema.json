@@ -107,6 +107,10 @@
             "type": "string",
             "description": "Shell command for the command adapter."
           },
+          "command_windows": {
+            "type": "string",
+            "description": "Optional Windows-specific command for the command adapter."
+          },
           "always": {
             "type": "boolean",
             "description": "Run even when no files changed."

@@ -26,7 +26,8 @@
       "name": "unit-tests",
       "adapter": "command",
       "always": true,
-      "command": "PYTHONPATH=. python3 -m unittest discover -s services/api -t services/api -p 'test_*.py'"
+      "command": "python3 -m unittest discover -s services/api -t services/api -p 'test_*.py'",
+      "command_windows": "python -m unittest discover -s services/api -t services/api -p test_*.py"
     }
   ]
 }

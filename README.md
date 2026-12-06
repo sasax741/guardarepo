@@ -103,8 +103,9 @@ directorio actual.
 
 Campos útiles: `paths` (globs), `except` (globs), `requires` (path que debe existir
 o el check se saltea), `always` (corre aunque no haya archivos cambiados),
-`timeout`. En `depcruise`, `config` apunta a `.dependency-cruiser.js` y
-`severity` filtra `error`/`warn`/`info`.
+`timeout`, y `command_windows` (override del comando en Windows). En `depcruise`,
+`config` apunta a `.dependency-cruiser.js` y `severity` filtra
+`error`/`warn`/`info`.
 
 En TS/JS los imports relativos se resuelven a rutas del repo antes de comparar,
 así que `libs.infra` y `libs/infra` describen la misma frontera. Los alias

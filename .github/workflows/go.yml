@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  test-matrix:
     strategy:
       fail-fast: false
       matrix:
@@ -24,6 +24,19 @@ jobs:
         run: |
           ./bin/guarda.exe ctx --root .
           ./bin/guarda.exe guard --root .
+
+  # Aggregated required check: branch protection expects a check named "test".
+  test:
+    needs: test-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every matrix job
+        run: |
+          if [ "${{ needs.test-matrix.result }}" != "success" ]; then
+            echo "matrix result: ${{ needs.test-matrix.result }}"
+            exit 1
+          fi
 
   e2e:
     runs-on: ubuntu-latest

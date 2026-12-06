@@ -32,7 +32,45 @@ reglas se reescriben por prompt y se olvidan. `guarda` invierte eso:
 
 ## Quickstart
 
-### Instalación paso a paso
+### Instalación en una línea
+
+Linux/macOS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sasax741/guardarepo/main/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/sasax741/guardarepo/main/install.ps1 | iex
+```
+
+El instalador baja la última release, verifica el SHA-256 contra `checksums.txt`
+y deja el binario en `~/.local/bin` (Linux/macOS) o `%USERPROFILE%\bin`
+(Windows). Para fijar versión o destino:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sasax741/guardarepo/main/install.sh \
+  | sh -s -- --version v1.0.0 --install-dir "$HOME/bin"
+```
+
+```powershell
+$env:GUARDA_VERSION = "v1.0.0"
+$env:GUARDA_INSTALL_DIR = "$env:USERPROFILE\bin"
+irm https://raw.githubusercontent.com/sasax741/guardarepo/main/install.ps1 | iex
+```
+
+Si preferís revisar el script antes de ejecutarlo:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/sasax741/guardarepo/main/install.sh
+sh install.sh
+```
+
+También podés usar `--help` para ver las opciones.
+
+### Instalación manual paso a paso
 
 **1. Descargá el binario correcto** desde
 [Releases](https://github.com/sasax741/guardarepo/releases). Elegí según tu

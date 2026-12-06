@@ -70,6 +70,56 @@ sh install.sh
 
 También podés usar `--help` para ver las opciones.
 
+### Primeros pasos después de instalar
+
+**1. Verificá que el binario esté disponible:**
+
+```bash
+guarda version
+```
+
+Si dice `command not found`, abrí una terminal nueva o agregá el directorio de
+instalación al `PATH`:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"   # Linux/macOS; podés dejarlo en ~/.bashrc o ~/.zshrc
+```
+
+En Windows, cerrá y abrí PowerShell de nuevo: el instalador ya agregó
+`%USERPROFILE%\bin` al `PATH` del usuario.
+
+**2. Inicializá tu repo:**
+
+```bash
+cd mi-repo
+guarda init      # detecta el stack: agentkit.json, docs/decisions.md, AGENTS.md y enlaces
+guarda           # valida contexto + todos los checks
+```
+
+`init` no pisa un `agentkit.json` existente (`--force` para regenerarlo). Si tu
+stack no se detecta, partí de `agentkit.json.example`.
+
+**3. Commiteá los archivos generados:**
+
+```bash
+git add agentkit.json AGENTS.md docs/decisions.md \
+        CLAUDE.md CRUSH.md .github/copilot-instructions.md
+git commit -m "chore: add repo guardrails"
+```
+
+**4. Uso diario:**
+
+```bash
+guarda                                      # contexto + todos los checks
+guarda guard                                # solo checks
+guarda guard --changed                      # solo lo afectado por tus cambios
+guarda guard --changed --base origin/main   # en un PR o CI
+guarda --help                               # ayuda completa
+```
+
+Cuando cambie el stack o el layout del repo, regenerá el contexto con
+`guarda ctx`; `guarda ctx --check` verifica que esté fresco.
+
 ### Instalación manual paso a paso
 
 **1. Descargá el binario correcto** desde
@@ -117,25 +167,7 @@ $env:Path += ";$env:USERPROFILE\bin"
 Para que quede permanente, agregá `%USERPROFILE%\bin` al `PATH` del usuario
 desde “Variables de entorno”.
 
-**3. Verificá la instalación:**
-
-```bash
-guarda version
-```
-
-**4. Usalo en tu repo:**
-
-```bash
-cd mi-repo
-guarda init      # crea agentkit.json, docs/decisions.md, AGENTS.md y enlaces
-guarda           # valida contexto + todos los checks
-git add agentkit.json AGENTS.md docs/decisions.md \
-        CLAUDE.md CRUSH.md .github/copilot-instructions.md
-git commit -m "chore: add repo guardrails"
-```
-
-`init` no pisa un `agentkit.json` existente (`--force` para regenerarlo). Si tu
-stack no se detecta, partí de `agentkit.json.example`.
+Con eso ya está instalado. Continuá con **Primeros pasos después de instalar**.
 
 ### Alternativa con Go
 
@@ -146,7 +178,8 @@ go install github.com/sasax741/guardarepo/cmd/guarda@latest
 guarda version
 ```
 
-Asegurate de que `$(go env GOPATH)/bin` esté en el `PATH`.
+Asegurate de que `$(go env GOPATH)/bin` esté en el `PATH`. Después seguí
+**Primeros pasos después de instalar**.
 
 ### Construir
 
